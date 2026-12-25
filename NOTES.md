@@ -96,7 +96,7 @@ Goal: Ubuntu booting directly on a new Linux kernel. Wanted: screen, storage, Wi
 ## Ubuntu image
 - `rootfs/finalize.sh` then `rootfs/make-image.sh build/ubuntu.img` (ext4, label poco-ubuntu, grows on first start). 817 packages.
 - `build/test-ubuntu-qemu.py`: boots to login, 0 failed units apart from the radio (no hardware there), disk grew, zram, AppArmor 178 profiles.
-- User `krishna`, temporary PIN 123456 (change it on the phone). SSH: laptop key only, no passwords, no root.
+- User `krishna`, temporary PIN 123456 (change it on the phone). SSH: starts by itself (ssh.socket), key or password from anywhere (owner's wish 2026-12-26), 4 tries per connection, no root.
 
 ## INSTALLED on the phone, 2026-12-25 22:14
 - Image 4 in boot_a passed the 35 s mark with the power driver loaded at 7 s ("regulator: Not disabling unused regulators" at 35.8 s). `reboot -f` works. RTC works after changing the mt6359-rtc of_compatible in mt6397-core.c (module, in the rootfs).

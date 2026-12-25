@@ -30,7 +30,7 @@ Already on the `kernel` branch: the storage "hid" fix. Still to do:
 - **Sleep**: `CONFIG_PM_SLEEP` is off on purpose, so standby drains the battery. Needs suspend tests for every driver.
 - **USB adapters**: the port is fixed to device mode. Needs role switching and 5 V output from the MT6360.
 - **90 Hz**: `camellia/camellia/camellia-refresh-90hz.dts` in the base project.
-- **Rear camera, headphones, microphone, vibration, automatic brightness**: untested here; the base project has a camera folder.
+- **Rear camera, headphones, vibration, automatic brightness**: untested here; the base project has a camera folder.
 
 ## Mobile network (separate project)
 The A22 project has data, VoLTE and SMS working on the same chip (`a22x/modem/README.md`), but its kernel module is not published.
@@ -43,6 +43,8 @@ It also needs Xiaomi-specific modem files, call audio and SIM setup. Never write
 | `build/ucmd.py 'cmd' [secs]` | root command on installed Ubuntu over USB; password in `$POCO_PIN` |
 | `build/pssh 'cmd'`, `build/shot-wifi.sh out.png` | the same over Wi-Fi |
 | `build/make-gpu-overlay.sh out.ko` | rebuild only the graphics speeds and voltages, no flash |
+| `build/make-mt6359-codec.sh out.ko` | rebuild only the sound chip driver, no flash |
+| `tools/tests/mic-probe.py 1 3 5` | which microphone input hears a beep, for each `mic_type`; run as root on the phone, keeps no recording |
 | `tools/tests/{drag-bench,ui-stress}.py`, `gpu-bench.sh` | smoothness and freeze tests |
 | `tools/tests/ufs-guard.py` | restarts the phone at the first storage error; run it during any voltage or clock experiment |
 | `tools/tests/vnc-check.py` | logs in over VNC and saves a picture |
@@ -59,3 +61,6 @@ It also needs Xiaomi-specific modem files, call audio and SIM setup. Never write
 - Owner to try: brightness slider, power and volume buttons, sideways rotation, power-off.
 - 5 GHz Wi-Fi: no such network at the owner's place yet.
 - The release image `v0.1` is outdated. Next boot image: UFS hid fix, `ldo_vemc_1` always on, mount matrix, backlight link, flashlight, rescue shell locked.
+- Microphone (2026-12-26): main one is AIN0, a second weaker one is AIN3 (not used yet, would allow noise cancelling). A headset microphone is untested. Voice in a real app: owner to try.
+- After restarting PipeWire by hand, sound can take about 75 s to come back: PipeWire and xdg-desktop-portal wait for each other. Does not happen at startup.
+- SSH takes the password from anywhere. If the phone ever gets a public address or a port forward, choose a long password first.

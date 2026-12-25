@@ -24,7 +24,7 @@ for g in sudo adm audio video render input netdev bluetooth plugdev dialout lpad
 chpasswd < /var/lib/poco/.pw; rm /var/lib/poco/.pw
 passwd -l root >/dev/null
 if [ -f /var/lib/poco/ssh-key.pub ]; then install -d -m700 -o krishna -g krishna /home/krishna/.ssh; install -m600 -o krishna -g krishna /var/lib/poco/ssh-key.pub /home/krishna/.ssh/authorized_keys; rm /var/lib/poco/ssh-key.pub; fi
-printf "PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin no\n" > /etc/ssh/sshd_config.d/10-poco.conf
+printf "PasswordAuthentication yes\nMaxAuthTries 4\nKbdInteractiveAuthentication no\nPermitRootLogin no\n" > /etc/ssh/sshd_config.d/10-poco.conf
 systemctl enable poco-hw.service poco-radio.service poco-screen.service poco-sshkeys.service greetd.service serial-getty@ttyGS0.service bluetooth.service >/dev/null
 glib-compile-schemas /usr/share/glib-2.0/schemas
 ln -sf /usr/bin/fdfind /usr/local/bin/fd; ln -sf /usr/bin/batcat /usr/local/bin/bat

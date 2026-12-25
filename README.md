@@ -27,7 +27,8 @@ no chroot, no container. Installed on the phone on 2026-12-25.
 | On-screen keyboard | works | typed the login password with it |
 | VNC | works | an app on the home screen: a separate 1280x720 XFCE desktop (port 5900) or the phone's own screen (5901) |
 | Docker, snaps, AppArmor | works | hello-world, a web server with port mapping and limits, one snap |
-| Sleep, camera, headphones, microphone, flashlight, vibration, 90 Hz, USB adapters | not working or not tested | see [docs/CONTINUE.md](docs/CONTINUE.md) |
+| Microphone | works (main microphone, tested with a beep from the speaker) | needs `mic_type=3`, set in `/etc/modprobe.d/poco.conf` |
+| Sleep, camera, headphones, flashlight, vibration, 90 Hz, USB adapters | not working or not tested | see [docs/CONTINUE.md](docs/CONTINUE.md) |
 | Calls, SMS, mobile data | out of scope | possible later; notes in CONTINUE.md |
 
 ## Read next
