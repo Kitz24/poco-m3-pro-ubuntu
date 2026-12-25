@@ -5,9 +5,10 @@ X="$C/xfce4/xfconf/xfce-perchannel-xml"; mkdir -p "$X"
 for f in /usr/share/poco/xfce/*.xml; do [ -e "$X/${f##*/}" ] || cp "$f" "$X/"; done      # first start only
 export XAUTHORITY="$XDG_RUNTIME_DIR/poco-vnc.xauth"; rm -f "$XAUTHORITY"
 xauth -q -f "$XAUTHORITY" add "$D" . "$(openssl rand -hex 16)" 2>/dev/null
+# One viewer at a time, a new one replaces the old: TV apps leave old sessions open and then draw everything several times.
 Xtigervnc $D -geometry "${POCO_VNC_SIZE:-1280x720}" -depth 24 -dpi 96 -auth "$XAUTHORITY" -nolisten tcp -rfbport 5900 -localhost=0 \
   -SecurityTypes RA2,RA2_256,TLSVnc -PasswordFile "$C/wayvnc/passwd" -RSAKey "$C/wayvnc/rsa_key.pem" \
-  -AlwaysShared -FrameRate 60 -desktop "$(hostname)" & XP=$!
+  -AlwaysShared=0 -NeverShared=1 -DisconnectClients=1 -FrameRate 60 -desktop "$(hostname)" & XP=$!
 trap 'kill $XP 2>/dev/null' EXIT
 for _ in $(seq 50); do [ -S /tmp/.X11-unix/X$N ] && break; kill -0 $XP || exit 1; sleep .1; done
 # icons on the desktop, put there once. The checksum tells the desktop that the starters are trusted.
