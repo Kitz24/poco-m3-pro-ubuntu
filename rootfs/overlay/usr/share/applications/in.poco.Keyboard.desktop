@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=On-screen keyboard
+Comment=Show or hide the keyboard
+Exec=/usr/lib/poco/keyboard
+Icon=input-keyboard
+Categories=Utility;Accessibility;
+OnlyShowIn=XFCE;

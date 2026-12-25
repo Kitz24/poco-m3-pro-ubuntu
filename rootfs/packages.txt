@@ -89,3 +89,5 @@ zstd
 screen
 rename
 alsa-utils
+onboard
+onboard-data

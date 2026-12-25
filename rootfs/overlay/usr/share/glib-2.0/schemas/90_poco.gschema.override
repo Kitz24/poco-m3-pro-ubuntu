@@ -7,3 +7,15 @@ sleep-inactive-ac-type='nothing'
 sleep-inactive-battery-type='nothing'
 [sm.puri.phosh]
 favorites=['in.poco.Vnc.desktop', 'org.gnome.Epiphany.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Settings.desktop']
+# on-screen keyboard of the VNC desktop: along the bottom, windows make room for it
+[org.onboard]
+theme='/usr/share/onboard/themes/Nightshade.theme'
+layout='/usr/share/onboard/layouts/Compact.onboard'
+show-status-icon=false
+[org.onboard.window]
+docking-enabled=true
+docking-edge='bottom'
+docking-shrink-workarea=true
+[org.onboard.window.landscape]
+dock-height=250
+dock-expand=true

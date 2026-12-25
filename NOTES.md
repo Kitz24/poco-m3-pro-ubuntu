@@ -126,3 +126,4 @@ Goal: Ubuntu booting directly on a new Linux kernel. Wanted: screen, storage, Wi
 - Opera: official ARM build from deb.opera.com. Installed with `--no-install-recommends`.
 - 23:47: standard command line tools added (`ubuntu-standard`, `file`, ...; the base was minimal) and apt waits up to 120 s for a lock (`60-poco-lock`).
 - 23:55: networking, monitoring and build tools added (nmap, iperf3, tcpdump, mtr, gcc, pip, btop, ...). avahi answers on UDP 5353 (`poco.local`).
+- On-screen keyboard on the VNC desktop: Onboard, docked at the bottom, button in both bars (`/usr/lib/poco/keyboard`). It does not pop up by itself in text fields.
