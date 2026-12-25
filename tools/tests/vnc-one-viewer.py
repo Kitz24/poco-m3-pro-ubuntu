@@ -20,9 +20,13 @@ def login():
     s.sendall(des(rev(pw),rx(s,16))); assert rx(s,4)==b'\0\0\0\0','password refused'
     s.sendall(b'\1'); rx(s,20); rx(s,struct.unpack('>I',rx(s,4))[0]); return s      # 1 = "share with the others", as TV apps ask
 def alive(s):
-    s.settimeout(2)
-    try: s.sendall(struct.pack('>BBHHHH',3,0,0,0,8,8)); return bool(s.recv(1))
+    s.settimeout(1.5); end=time.time()+4      # read leftovers too: a closed connection ends with b'' or an error
+    try:
+        s.sendall(struct.pack('>BBHHHH',3,0,0,0,8,8))
+        while time.time()<end:
+            if not s.recv(65536): return False
+        return True
     except (socket.timeout,TimeoutError): return True
-    except (OSError,EOFError): return False
+    except OSError: return False
 if '192.168' in subprocess.run(['ss','-tnH','state','established','sport = :5900'],capture_output=True,text=True).stdout: sys.exit('a viewer is connected, not testing')
 a=login(); x=alive(a); b=login(); time.sleep(1); r=(x,alive(a),alive(b)); print('first alone:',r[0],'| first after the second came:',r[1],'| second:',r[2]); print('OK' if r==(True,False,True) else 'FAILED')
