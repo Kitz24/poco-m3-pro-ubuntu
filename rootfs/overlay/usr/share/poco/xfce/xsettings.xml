@@ -1,2 +1,12 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<channel name="xsettings" version="1.0"><property name="Net" type="empty"><property name="ThemeName" type="string" value="Yaru-dark"/><property name="IconThemeName" type="string" value="elementary-xfce-dark"/></property><property name="Gtk" type="empty"><property name="CursorThemeName" type="string" value="Yaru"/><property name="CursorThemeSize" type="int" value="32"/></property></channel>
+<?xml version="1.0" ?>
+<channel name="xsettings" version="1.0">
+  <property name="Net" type="empty">
+    <property name="ThemeName" type="string" value="Orchis-Dark"/>
+    <property name="IconThemeName" type="string" value="Papirus-Dark"/>
+  </property>
+  <property name="Gtk" type="empty">
+    <property name="FontName" type="string" value="Inter Variable 11"/>
+    <property name="CursorThemeName" type="string" value="Yaru"/>
+    <property name="CursorThemeSize" type="int" value="32"/>
+  </property>
+</channel>

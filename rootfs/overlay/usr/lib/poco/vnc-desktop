@@ -10,12 +10,12 @@ Xtigervnc $D -geometry "${POCO_VNC_SIZE:-1280x720}" -depth 24 -dpi 96 -auth "$XA
   -AlwaysShared -FrameRate 60 -desktop "$(hostname)" & XP=$!
 trap 'kill $XP 2>/dev/null' EXIT
 for _ in $(seq 50); do [ -S /tmp/.X11-unix/X$N ] && break; kill -0 $XP || exit 1; sleep .1; done
-# app store on the desktop, put there once. The checksum tells the desktop that the starter is trusted.
-K="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")"; S=org.gnome.Software.desktop
-if [ ! -e "$C/xfce4/.poco-store" ] && [ -e /usr/share/applications/$S ]; then
-  mkdir -p "$K"; cp /usr/share/applications/$S "$K/"; chmod +x "$K/$S"; touch "$C/xfce4/.poco-store"
-fi
-[ -e "$K/$S" ] && gio set -t string "$K/$S" metadata::xfce-exe-checksum "$(sha256sum "$K/$S" | cut -d' ' -f1)" 2>/dev/null
+# icons on the desktop, put there once. The checksum tells the desktop that the starters are trusted.
+K="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")"
+if [ ! -e "$C/xfce4/.poco-icons" ]; then mkdir -p "$K"; install -m755 /usr/share/poco/desktop/*.desktop "$K/"; touch "$C/xfce4/.poco-icons"; fi
+for f in /usr/share/poco/desktop/*.desktop; do f="$K/${f##*/}"
+  [ -e "$f" ] && gio set -t string "$f" metadata::xfce-exe-checksum "$(sha256sum "$f" | cut -d' ' -f1)" 2>/dev/null
+done
 # Measured (tools/tests/web-bench.py): drawing with OpenGL on the processor gives 4 frames/s in the browser, cairo without dmabuf 51.
 # own message bus: otherwise apps already open on the phone's screen would open their windows there
 env -u WAYLAND_DISPLAY -u DBUS_SESSION_BUS_ADDRESS -u GNOME_SETUP_DISPLAY -u XDG_SESSION_ID -u SESSION_MANAGER DISPLAY=$D GDK_BACKEND=x11 QT_QPA_PLATFORM=xcb \

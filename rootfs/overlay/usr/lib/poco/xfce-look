@@ -1,0 +1,18 @@
+#!/usr/bin/python3
+"""Apply the look of the VNC desktop (/usr/share/poco) to the running desktop. Overwrites the user's own changes to it."""
+import glob, subprocess, xml.etree.ElementTree as T
+q=lambda *a: subprocess.run(['xfconf-query',*a],stderr=subprocess.DEVNULL)
+def walk(ch,node,path):
+    for p in node.findall('property'):
+        n=f"{path}/{p.get('name')}"; t=p.get('type'); v=p.findall('value')
+        if t=='array':
+            a=[]
+            for x in v: a+=['-t',x.get('type'),'-s',x.get('value')]
+            q('-c',ch,'-p',n,'-r'); q('-c',ch,'-p',n,'-n','-a',*a)
+        elif t!='empty': q('-c',ch,'-p',n,'-n','-t',t,'-s',p.get('value'))
+        walk(ch,p,n)
+for f in glob.glob('/usr/share/poco/xfce/*.xml')+['/usr/share/poco/xdg/xfce4/panel/default.xml']:
+    r=T.parse(f).getroot()
+    if r.get('name')!='xfce4-session': walk(r.get('name'),r,'')
+q('-c','xfce4-panel','-p','/panels','-a','-t','int','-s','1','-t','int','-s','2')
+subprocess.run(['xfce4-panel','-r'])

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=My Files
+Comment=Open your files
+Exec=exo-open --launch FileManager
+Icon=system-file-manager
+Terminal=false
+Categories=Utility;
+OnlyShowIn=XFCE;

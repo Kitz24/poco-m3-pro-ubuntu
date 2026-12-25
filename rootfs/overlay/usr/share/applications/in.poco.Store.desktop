@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=App Store
+Comment=Find and install apps
+Exec=gnome-software
+Icon=softwarecenter
+Terminal=false
+Categories=Utility;
+OnlyShowIn=XFCE;

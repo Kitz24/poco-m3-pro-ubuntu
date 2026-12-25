@@ -127,3 +127,6 @@ Goal: Ubuntu booting directly on a new Linux kernel. Wanted: screen, storage, Wi
 - 23:47: standard command line tools added (`ubuntu-standard`, `file`, ...; the base was minimal) and apt waits up to 120 s for a lock (`60-poco-lock`).
 - 23:55: networking, monitoring and build tools added (nmap, iperf3, tcpdump, mtr, gcc, pip, btop, ...). avahi answers on UDP 5353 (`poco.local`).
 - On-screen keyboard on the VNC desktop: Onboard, docked at the bottom, button in both bars (`/usr/lib/poco/keyboard`). It does not pop up by itself in text fields.
+- 2026-12-26: VNC desktop look: Orchis-Dark, Papirus-Dark, Inter, aurora wallpaper; one-click icons on the desktop and in the dock (`in.poco.*.desktop`), Whisker menu. `xfce-look` applies the shipped look to a running desktop (overwrites own changes). No compositing, it costs VNC speed. The settings from before are in `/var/lib/poco/xfce4-before-theme` on the phone.
+- The base had no fonts for Indian languages, Chinese, Japanese (Malayalam YouTube captions showed boxes): Noto and Manjari added. A browser must be restarted to see new fonts.
+- Sound on the TV: `poco-tv-sound` (user service, a second PipeWire process with raop-discover) shows AirPlay TVs as sound outputs. The TV accepts the stream; not enabled at start until the owner confirms it is audible.

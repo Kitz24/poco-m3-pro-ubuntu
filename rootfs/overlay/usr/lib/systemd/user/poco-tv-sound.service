@@ -1,0 +1,12 @@
+[Unit]
+Description=Sound on AirPlay TVs and speakers
+After=pipewire.service wireplumber.service
+BindsTo=pipewire.service
+
+[Service]
+ExecStart=/usr/bin/pipewire -c /usr/share/poco/tv-sound.conf
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=pipewire.service

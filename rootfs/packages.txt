@@ -91,3 +91,10 @@ rename
 alsa-utils
 onboard
 onboard-data
+orchis-gtk-theme
+papirus-icon-theme
+fonts-noto-core
+fonts-smc-manjari
+fonts-noto-color-emoji
+fonts-noto-cjk
+xdg-utils

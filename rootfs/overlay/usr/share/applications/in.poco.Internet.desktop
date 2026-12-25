@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Internet
+Comment=Browse the web
+Exec=exo-open --launch WebBrowser
+Icon=internet-web-browser
+Terminal=false
+Categories=Utility;
+OnlyShowIn=XFCE;

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+Comment=Change how things look and work
+Exec=xfce4-settings-manager
+Icon=preferences-system
+Terminal=false
+Categories=Utility;
+OnlyShowIn=XFCE;

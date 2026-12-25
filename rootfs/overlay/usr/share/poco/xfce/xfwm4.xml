@@ -1,2 +1,11 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<channel name="xfwm4" version="1.0"><property name="general" type="empty"><property name="use_compositing" type="bool" value="false"/><property name="theme" type="string" value="Default"/><property name="box_move" type="bool" value="false"/></property></channel>
+<?xml version="1.0" ?>
+<channel name="xfwm4" version="1.0">
+  <property name="general" type="empty">
+    <property name="use_compositing" type="bool" value="false"/>
+    <property name="theme" type="string" value="Orchis-Dark-hdpi"/>
+    <property name="title_font" type="string" value="Inter Variable Bold 11"/>
+    <property name="button_layout" type="string" value="|HMC"/>
+    <property name="workspace_count" type="int" value="1"/>
+    <property name="box_move" type="bool" value="false"/>
+  </property>
+</channel>
