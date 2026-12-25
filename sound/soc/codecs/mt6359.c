@@ -18,6 +18,17 @@
 
 #include "mt6359.h"
 
+static int mic_type[3] = { -1, -1, -1 };
+module_param_array(mic_type, int, NULL, 0644);
+MODULE_PARM_DESC(mic_type, "microphone wiring of AIN0, AIN1, AIN2/3: 1 ACC, 2 DMIC, 3 DCC, 4 DCC ECM diff, 5 DCC ECM single, -1 device tree");
+
+static unsigned int mt6359_mic_type(struct mt6359_priv *priv, int mux)
+{
+	int v = mic_type[mux - MUX_MIC_TYPE_0];
+
+	return v >= MIC_TYPE_MUX_IDLE && v <= MIC_TYPE_MUX_DCC_ECM_SINGLE ? v : priv->mux_select[mux];
+}
+
 static void mt6359_set_gpio_smt(struct mt6359_priv *priv)
 {
 	/* set gpio SMT mode */
@@ -1345,7 +1356,7 @@ static int mt_mic_bias_0_event(struct snd_soc_dapm_widget *w,
 {
 	struct snd_soc_component *cmpnt = snd_soc_dapm_to_component(w->dapm);
 	struct mt6359_priv *priv = snd_soc_component_get_drvdata(cmpnt);
-	unsigned int mic_type = priv->mux_select[MUX_MIC_TYPE_0];
+	unsigned int mic_type = mt6359_mic_type(priv, MUX_MIC_TYPE_0);
 
 	dev_dbg(priv->dev, "%s(), event 0x%x, mic_type %d\n",
 		__func__, event, mic_type);
@@ -1399,7 +1410,7 @@ static int mt_mic_bias_1_event(struct snd_soc_dapm_widget *w,
 {
 	struct snd_soc_component *cmpnt = snd_soc_dapm_to_component(w->dapm);
 	struct mt6359_priv *priv = snd_soc_component_get_drvdata(cmpnt);
-	unsigned int mic_type = priv->mux_select[MUX_MIC_TYPE_1];
+	unsigned int mic_type = mt6359_mic_type(priv, MUX_MIC_TYPE_1);
 
 	dev_dbg(priv->dev, "%s(), event 0x%x, mic_type %d\n",
 		__func__, event, mic_type);
@@ -1432,7 +1443,7 @@ static int mt_mic_bias_2_event(struct snd_soc_dapm_widget *w,
 {
 	struct snd_soc_component *cmpnt = snd_soc_dapm_to_component(w->dapm);
 	struct mt6359_priv *priv = snd_soc_component_get_drvdata(cmpnt);
-	unsigned int mic_type = priv->mux_select[MUX_MIC_TYPE_2];
+	unsigned int mic_type = mt6359_mic_type(priv, MUX_MIC_TYPE_2);
 
 	dev_dbg(priv->dev, "%s(), event 0x%x, mic_type %d\n",
 		__func__, event, mic_type);
@@ -1684,10 +1695,10 @@ static int mt_pga_l_event(struct snd_soc_dapm_widget *w,
 
 	switch (mux_pga) {
 	case PGA_L_MUX_AIN0:
-		mic_type = priv->mux_select[MUX_MIC_TYPE_0];
+		mic_type = mt6359_mic_type(priv, MUX_MIC_TYPE_0);
 		break;
 	case PGA_L_MUX_AIN1:
-		mic_type = priv->mux_select[MUX_MIC_TYPE_1];
+		mic_type = mt6359_mic_type(priv, MUX_MIC_TYPE_1);
 		break;
 	default:
 		dev_err(priv->dev, "%s(), invalid pga mux %d\n",
@@ -1742,11 +1753,11 @@ static int mt_pga_r_event(struct snd_soc_dapm_widget *w,
 
 	switch (mux_pga) {
 	case PGA_R_MUX_AIN0:
-		mic_type = priv->mux_select[MUX_MIC_TYPE_0];
+		mic_type = mt6359_mic_type(priv, MUX_MIC_TYPE_0);
 		break;
 	case PGA_R_MUX_AIN2:
 	case PGA_R_MUX_AIN3:
-		mic_type = priv->mux_select[MUX_MIC_TYPE_2];
+		mic_type = mt6359_mic_type(priv, MUX_MIC_TYPE_2);
 		break;
 	default:
 		dev_err(priv->dev, "%s(), invalid pga mux %d\n",
@@ -1802,7 +1813,7 @@ static int mt_pga_3_event(struct snd_soc_dapm_widget *w,
 	switch (mux_pga) {
 	case PGA_3_MUX_AIN2:
 	case PGA_3_MUX_AIN3:
-		mic_type = priv->mux_select[MUX_MIC_TYPE_2];
+		mic_type = mt6359_mic_type(priv, MUX_MIC_TYPE_2);
 		break;
 	default:
 		dev_err(priv->dev, "%s(), invalid pga mux %d\n",
@@ -2416,9 +2427,9 @@ static int mt_dcc_clk_connect(struct snd_soc_dapm_widget *source,
 	struct snd_soc_component *cmpnt = snd_soc_dapm_to_component(w->dapm);
 	struct mt6359_priv *priv = snd_soc_component_get_drvdata(cmpnt);
 
-	if (IS_DCC_BASE(priv->mux_select[MUX_MIC_TYPE_0]) ||
-	    IS_DCC_BASE(priv->mux_select[MUX_MIC_TYPE_1]) ||
-	    IS_DCC_BASE(priv->mux_select[MUX_MIC_TYPE_2]))
+	if (IS_DCC_BASE(mt6359_mic_type(priv, MUX_MIC_TYPE_0)) ||
+	    IS_DCC_BASE(mt6359_mic_type(priv, MUX_MIC_TYPE_1)) ||
+	    IS_DCC_BASE(mt6359_mic_type(priv, MUX_MIC_TYPE_2)))
 		return 1;
 	else
 		return 0;
