@@ -33,6 +33,7 @@
 /build/gpu[0-9]*/
 /build/wb[0-9]*/
 /build/wifi/
+/build/qt.*/
 /build/live/snd.tgz
 /build/live/config-before
 *.ko

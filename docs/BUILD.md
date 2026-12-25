@@ -18,9 +18,9 @@ gzip -k build/ubuntu.img; (cd build && sha256sum ubuntu.img > ubuntu.img.sha256)
 ```
 Optional private files, used when present: `stock/nvdata/WIFI`, `stock/nvdata/BT_Addr`, `rootfs/ssh-key.pub`.
 
-**How far this is tested:** `make-dtbs.sh` was run and gives a byte-identical device tree. `finalize.sh` and `make-image.sh` were run.
-`fetch-sources.sh`, `build-kernel.sh`, `make-flash-image.sh` and `bootstrap.sh` were written afterwards from the commands that built the installed system;
-they have **not been run from a fresh clone**.
+**How far this is tested:** from a fresh clone, `fetch-sources.sh`, `make-dtbs.sh` (byte-identical device tree) and `make-initramfs.sh` work.
+`finalize.sh` and `make-image.sh` were run in the working copy. `build-kernel.sh`, `make-flash-image.sh` and `bootstrap.sh` were written afterwards
+from the commands that built the installed system and have **not been run as scripts yet**.
 
 ## Test without the phone
 ```
