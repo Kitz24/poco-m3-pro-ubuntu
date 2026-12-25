@@ -1,0 +1,13 @@
+[Unit]
+Description=VNC server for the phone screen
+PartOf=graphical-session.target
+After=graphical-session.target
+[Service]
+Environment=WAYLAND_DISPLAY=wayland-0
+ExecStartPre=/usr/lib/poco/vnc-setup
+ExecStart=/usr/lib/poco/vnc-server
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

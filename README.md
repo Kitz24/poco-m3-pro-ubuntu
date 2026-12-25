@@ -10,22 +10,23 @@ no chroot, no container. Installed on the phone on 2026-12-25.
 
 | Part | State | Notes |
 |---|---|---|
-| Boot straight into Ubuntu | works | login about 23 s after a restart |
+| Boot straight into Ubuntu | works | straight to the desktop, no password; unlock by swiping up |
 | Screen 1080x2400 at 60 Hz | works | reuses the picture the bootloader sets up |
 | Touch, 5 fingers | works | own driver, Novatek NT36672C |
-| Brightness | works in the kernel | own driver, KTD3137; the slider in Phosh is not tested |
-| Graphics (Mali-G57) | works | Panfrost, OpenGL ES 3.1; one recovered GPU timeout per start, not explained yet |
+| Brightness | works in the kernel | own driver, KTD3137; the light now goes off with the screen. The slider in Phosh is not confirmed |
+| Graphics (Mali-G57) | works | Panfrost, OpenGL ES 3.1, at 0.75 V. The first voltage (0.65 V) caused freezes and one crash; now one short freeze in 10 minutes of stress |
 | 8 cores with speed control | works | small 500-2000 MHz, big 725-1995 MHz |
 | Temperature sensors, slow-down, shutdown limit | works | slow-down at 85 C seen; the 110 C shutdown was never triggered |
 | Storage | works | 48 GB root on UFS |
-| Wi-Fi | works | joined a network and downloaded from the RAM system; not joined yet from installed Ubuntu |
+| Wi-Fi | works | reconnects after a restart; only tried on 2.4 GHz |
 | Bluetooth | finds devices | audio not tested |
-| Speaker | works | own driver, AW87559; heard in the RAM system, not tested inside Ubuntu |
+| Speaker | works | own driver, AW87559; plays from Ubuntu |
 | Battery level and charging | works | 500 mA on a computer port; fast charging not tested |
 | Clock, restart | works | power-off is written but **not tested** |
 | Buttons, rotation sensor | works | upright confirmed in Phosh, other sides not yet |
 | On-screen keyboard | works | typed the login password with it |
-| Docker, snapd, AppArmor | running | no container or snap has been run on the phone yet |
+| VNC | works | an app on the home screen: a separate 1280x720 XFCE desktop (port 5900) or the phone's own screen (5901) |
+| Docker, snaps, AppArmor | works | hello-world, a web server with port mapping and limits, one snap |
 | Sleep, camera, headphones, microphone, flashlight, vibration, 90 Hz, USB adapters | not working or not tested | see [docs/CONTINUE.md](docs/CONTINUE.md) |
 | Calls, SMS, mobile data | out of scope | possible later; notes in CONTINUE.md |
 

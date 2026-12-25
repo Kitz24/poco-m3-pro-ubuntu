@@ -1,0 +1,10 @@
+[Unit]
+Description=Landscape desktop for a TV or computer over VNC
+[Service]
+ExecStartPre=/usr/lib/poco/vnc-setup
+ExecStart=/usr/lib/poco/vnc-desktop
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

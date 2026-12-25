@@ -1,0 +1,3 @@
+# The phone's own partitions (boot chain, factory radio data, ...) must never show up as drives to open.
+# USB sticks and SD cards are not affected.
+SUBSYSTEM=="block", ENV{ID_PATH}=="platform-11270000.ufs*", ENV{UDISKS_IGNORE}="1"

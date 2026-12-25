@@ -1,0 +1,4 @@
+#!/bin/bash
+# root command on the phone over Wi-Fi. usage: POCO_PIN=... pssh 'cmd'   (POCO_IP to override the address)
+b=$(printf '%s' "$1" | base64 -w0)
+exec ssh -o ConnectTimeout=6 -o StrictHostKeyChecking=accept-new -o BatchMode=yes krishna@${POCO_IP:-192.168.1.38} "echo $b | base64 -d > /tmp/.s; echo '$POCO_PIN' | sudo -S -p '' bash /tmp/.s 2>&1"

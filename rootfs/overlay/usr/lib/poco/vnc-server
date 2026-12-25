@@ -1,0 +1,31 @@
+#!/usr/bin/python3
+"""Run wayvnc. When a viewer connects: wake the screen, and keep it awake until the last one has left."""
+import json, os, signal, subprocess, sys, time
+os.environ['WAYVNC_NO_OUTPUT_POWER'] = '1'                     # see rootfs/patches/wayvnc-no-output-power.patch
+def wake():
+    subprocess.run(['gdbus', 'call', '--session', '--dest', 'org.gnome.ScreenSaver', '--object-path', '/org/gnome/ScreenSaver',
+                    '--method', 'org.gnome.ScreenSaver.SetActive', 'false'], stdout=subprocess.DEVNULL)
+SOCK = os.path.join(os.environ['XDG_RUNTIME_DIR'], 'wayvncctl')
+try: os.unlink(SOCK)                                            # left over after a crash: the control client gives up on it
+except FileNotFoundError: pass
+srv = subprocess.Popen(['/usr/lib/poco/wayvnc', '--render-cursor']); ev = hold = None
+def stop(*_):
+    signal.signal(signal.SIGCHLD, signal.SIG_DFL)
+    for p in (hold, ev, srv):
+        if p and p.poll() is None: p.terminate()
+    r = srv.wait(); sys.exit(0 if r == -signal.SIGTERM else r)
+signal.signal(signal.SIGTERM, stop); signal.signal(signal.SIGCHLD, lambda *_: srv.poll() is not None and stop())
+def handle(m):
+    global hold
+    n = m.get('params', {}).get('connection_count')
+    if m.get('method') == 'client-connected':
+        wake()
+        if not hold: hold = subprocess.Popen(['gnome-session-inhibit', '--inhibit', 'idle', '--reason', 'VNC viewer connected', 'sleep', 'infinity'])
+    elif m.get('method') == 'client-disconnected' and n == 0 and hold: hold.terminate(); hold.wait(); hold = None
+while True:
+    while not os.path.exists(SOCK): time.sleep(.2)
+    ev = subprocess.Popen(['wayvncctl', '--json', 'event-receive'], stdout=subprocess.PIPE, text=True)
+    for line in ev.stdout:
+        try: handle(json.loads(line))
+        except ValueError: pass
+    time.sleep(1)

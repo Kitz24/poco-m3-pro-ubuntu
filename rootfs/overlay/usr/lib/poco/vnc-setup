@@ -1,0 +1,13 @@
+#!/bin/sh
+# First use: make this phone's own VNC login and keys. Nothing is shared between phones.
+set -e; umask 077; D="${XDG_CONFIG_HOME:-$HOME/.config}/wayvnc"; mkdir -p "$D"; cd "$D"
+[ -s rsa_key.pem ] || ssh-keygen -q -m pem -t rsa -b 2048 -N '' -f rsa_key.pem
+[ -s tls_key.pem ] && [ -s tls_cert.pem ] || openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:secp384r1 -sha384 \
+  -days 3650 -nodes -keyout tls_key.pem -out tls_cert.pem -subj "/CN=$(hostname)" 2>/dev/null
+P=$(sed -n 's/^password=//p' config 2>/dev/null || true)
+[ -n "$P" ] || P=$(LC_ALL=C tr -dc 'abcdefghjkmnpqrstuvwxyz23456789' < /dev/urandom | head -c 8)
+P=$(printf %.8s "$P")          # the classic VNC password format holds 8 characters
+# 5900 = big-screen desktop (Xtigervnc), 5901 = the phone's own screen (wayvnc)
+printf '%s\n' use_relative_paths=true address=0.0.0.0 port=5901 enable_auth=true "username=$(id -un)" "password=$P" \
+  rsa_private_key_file=rsa_key.pem private_key_file=tls_key.pem certificate_file=tls_cert.pem > config.new; mv config.new config
+printf '%s\n' "$P" | vncpasswd -f > passwd

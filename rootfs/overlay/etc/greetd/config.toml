@@ -1,0 +1,12 @@
+[terminal]
+vt = 7
+
+# Start straight into the desktop once after a restart. Remove this block to get the login screen back.
+[initial_session]
+command = "env XDG_SESSION_TYPE=wayland XDG_SESSION_DESKTOP=phosh XDG_CURRENT_DESKTOP=Phosh:GNOME GDMSESSION=phosh phosh-session"
+user = "krishna"
+
+# The login screen, after logging out
+[default_session]
+command = "/usr/libexec/phrog-greetd-session"
+user = "_greetd"

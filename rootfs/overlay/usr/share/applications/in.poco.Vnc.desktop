@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=VNC
+Comment=Show and control this phone from another screen
+Exec=/usr/lib/poco/vnc-app
+Icon=preferences-desktop-remote-desktop
+Categories=Utility;Network;
+Keywords=remote;screen;TV;
+X-Purism-FormFactor=Workstation;Mobile;
+StartupNotify=true

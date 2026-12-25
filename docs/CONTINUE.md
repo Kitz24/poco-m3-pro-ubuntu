@@ -10,11 +10,9 @@ The approved scope is in [REQUIREMENTS.md](../REQUIREMENTS.md); the detailed dia
 4. Run `python3 tools/check-private.py` before every commit.
 
 ## Next: check in Ubuntu
-- [ ] Join Wi-Fi, restart, check that it reconnects; 5 GHz
-- [ ] SSH from the laptop
-- [ ] Docker: `hello-world`, a web server with port mapping, memory limits
-- [ ] Snaps: install and run one app, AppArmor still on
-- [ ] Speaker and volume buttons inside Phosh; Bluetooth audio
+- [x] Wi-Fi reconnects after a restart; SSH; Docker with a web server and limits; a snap; speaker
+- [ ] 5 GHz Wi-Fi; volume buttons inside Phosh; Bluetooth audio
+- [ ] Release `v0.1` is older than the fixes of the first evening (no SSH host keys, low GPU voltage): build and upload a new one
 - [ ] Brightness slider; power button lock; rotation on all four sides and its lock switch
 - [ ] Full power-off (the driver registers, never tried)
 - [ ] Fast charging with a wall charger
@@ -27,7 +25,8 @@ Already on the `kernel` branch: the storage "hid" fix. Still to do:
 - [ ] flashlight: `mt6360-led` fails with "No child node"; it needs entries in the device tree (`camellia/camellia/camellia-torch.dts` is a start)
 
 ## Later
-- **GPU timeout at start** (`panfrost gpu sched timeout, js=0`): recovers by itself, cause unknown.
+- **GPU**: one job timeout without a fault remains (memory was short at the time). The A22 project raises the 500 ms job limit to 2 s (its patch 0136); that is only the panfrost module, no flash. Speeds above 700 MHz stay out, see PROBLEMS-SOLVED.
+- **GPU speed-up on touch** is done in user space (`screen-watch`); a kernel-side fix would be faster `schedutil` ramp-up or a display driver that does not copy every frame.
 - **Sleep**: `CONFIG_PM_SLEEP` is off on purpose, so standby drains the battery. Needs suspend tests for every driver.
 - **USB adapters**: the port is fixed to device mode. Needs role switching and 5 V output from the MT6360.
 - **90 Hz**: `camellia/camellia/camellia-refresh-90hz.dts` in the base project.
@@ -42,6 +41,11 @@ It also needs Xiaomi-specific modem files, call audio and SIM setup. Never write
 | Tool | Use |
 |---|---|
 | `build/ucmd.py 'cmd' [secs]` | root command on installed Ubuntu over USB; password in `$POCO_PIN` |
+| `build/pssh 'cmd'`, `build/shot-wifi.sh out.png` | the same over Wi-Fi |
+| `build/make-gpu-overlay.sh out.ko` | rebuild only the graphics speeds and voltages, no flash |
+| `tools/tests/{drag-bench,ui-stress}.py`, `gpu-bench.sh` | smoothness and freeze tests |
+| `tools/tests/ufs-guard.py` | restarts the phone at the first storage error; run it during any voltage or clock experiment |
+| `tools/tests/vnc-check.py` | logs in over VNC and saves a picture |
 | `build/shot.sh out.png` | screenshot of the phone, also of the login screen; same `$POCO_PIN` |
 | `tools/tests/tap.py x y ...` | taps the screen, run as root on the phone |
 | `build/pcmd.py`, `build/ppush.py` | command and file transfer for the RAM system only |

@@ -112,3 +112,11 @@ Goal: Ubuntu booting directly on a new Linux kernel. Wanted: screen, storage, Wi
 - `build/shot.sh OUT.png` takes screenshots, also of the login screen.
 - `build/make-dtbs.sh` rebuilds `poco4.dtb` byte-identically.
 - Published as a private repo: Kitz24/poco-m3-pro-ubuntu (branches `main`, `kernel`; release v0.1). ~/poco-linux is the working copy.
+
+## Second round, 2026-12-25 22:45-23:35
+- Graphics at 0.78125 V with 390-950 MHz: UFS "PHY error on Lane 0/1" from 41 s of uptime, 1,028,500 errors in 3 min, storage stuck, forced restart. File system clean. The same tests on the old settings: 0 storage errors, but job timeouts, page faults and one crash (console-ramoops: "soft reset timed out, attempting hard reset" x6, then watchdog).
+- 0.75 V with 390/596/700 MHz: 10 min of stress together with Docker, snap, apt and VNC: 0 storage errors, 0 faults, 1 timeout. Permanent since 23:27; not yet restarted since then.
+- Count timeouts with `journalctl -k`, not `dmesg`: the Wi-Fi driver floods the kernel buffer.
+- The touch firmware once needed a reload under load ("bad touch frame"), at the old voltage; not seen at 0.75 V.
+- VNC: `poco-vnc-desktop` (5900, Xtigervnc + XFCE) and `poco-vnc-phone` (5901, patched wayvnc), user services, switched in the VNC app. Password made on the phone at first use. Tested with a TV client (TLSVnc).
+- Wi-Fi is the limit for VNC: about 17 Mbit/s for scrolling text at 720p on a 2.4 GHz link.

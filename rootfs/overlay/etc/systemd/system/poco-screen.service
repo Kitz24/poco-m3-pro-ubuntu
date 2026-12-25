@@ -1,0 +1,9 @@
+[Unit]
+Description=POCO M3 Pro backlight and speed while the screen is on
+After=poco-hw.service
+[Service]
+ExecStart=/usr/lib/poco/screen-watch
+Restart=on-failure
+RestartSec=2
+[Install]
+WantedBy=multi-user.target

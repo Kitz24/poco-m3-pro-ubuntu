@@ -15,3 +15,12 @@
 | "duplicate filename hid" warning at start | storage driver creates the same entries twice | fixed on the `kernel` branch; harmless; **not in the installed image** |
 | Kernel build fails after being interrupted | `autoconf.h` is removed | `make O=... syncconfig` |
 | File transfer over USB hangs the shell | data was sent before the shell was ready | `ppush.py` now waits for an answer |
+| Half-second freezes; once a full crash (graphics resets failing until the watchdog restarted the phone) | graphics voltage too low: the vendor's 0.65 V relies on a per-chip calibration that is not done | 0.75 V for 390-700 MHz, `camellia-gpu-late.dts` |
+| Over a million storage link errors, then storage stuck | 0.78 V **and** 950 MHz for the graphics chip. Which of the two did it was not separated | do not go above 700 MHz. Data was intact after a forced restart |
+| Slow scrolling (20-25 frames/s) | every frame is copied to the screen by the processor, which starts from a low speed | `screen-watch` raises the speed on touch and for VNC viewers: 63-73 frames/s |
+| Screen black but lit when locked | nothing connects "display off" to the backlight | `screen-watch` |
+| SSH refuses every connection on a new install | the image has no host keys and nothing made them | `poco-sshkeys.service` |
+| Automatic login ignored | the phrog package makes greetd read its own config file | `greetd.service.d/zz-poco.conf` |
+| VNC shows a grey picture | wayvnc waits for control over the screen's power, which Phosh already holds | one-line patch, `rootfs/patches/`, built with `rootfs/build-wayvnc.sh` |
+| "Failed to load application menu" on the VNC desktop | `XDG_MENU_PREFIX=gnome-` inherited from the phone session | set to `xfce-` in `vnc-desktop` |
+| Android's system partitions offered as drives | they are ordinary partitions to the file manager | hidden by `62-poco-internal-storage.rules` |

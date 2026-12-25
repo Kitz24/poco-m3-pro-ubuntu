@@ -1,0 +1,63 @@
+#!/usr/bin/python3
+"""Two small jobs the drivers do not do by themselves:
+- backlight off while the display is off
+- processor at high speed while a VNC viewer is connected (ports 5900 and 5901), and from the moment of a touch until 2 s after the last one. Every frame is copied to the
+  screen by the processor: 6 ms at 2.0 GHz, 12 ms or more at the lower speeds it otherwise starts from."""
+import glob, os, select, signal, sys, time
+POL = '/sys/devices/system/cpu/cpufreq/policy%d/'
+FAST = {0: 2000000, 6: 1534000}
+HOLD = 2.0
+def rd(p):
+    with open(p) as f: return f.read().strip()
+def wr(p, v):
+    try:
+        with open(p, 'w') as f: f.write(str(v))
+    except OSError as e: print(p, e, flush=True)
+def speed(fast):
+    for p, f in FAST.items(): wr(POL % p + 'scaling_min_freq', f if fast else rd(POL % p + 'cpuinfo_min_freq'))
+def light(on):
+    for b in glob.glob('/sys/class/backlight/*/bl_power'): wr(b, 0 if on else 4)
+def stop(*_): speed(False); light(True); sys.exit(0)
+signal.signal(signal.SIGTERM, stop)
+def inputs():
+    r = []
+    for d in glob.glob('/sys/class/input/event*'):
+        n = rd(d + '/device/name').lower()
+        if 'touch' in n or 'key' in n:
+            try: r.append(os.open('/dev/input/' + os.path.basename(d), os.O_RDONLY | os.O_NONBLOCK))
+            except OSError: pass
+    return r
+def drain(fds):
+    n = 0
+    for f in list(fds):
+        try:
+            while os.read(f, 4096): n += 1
+        except BlockingIOError: pass
+        except OSError: os.close(f); fds.remove(f)      # device went away
+    return n
+def viewer():
+    for p in ('/proc/net/tcp', '/proc/net/tcp6'):
+        for l in open(p):
+            c = l.split()
+            if c[3] == '01' and c[1].endswith((':170C', ':170D')): return True
+    return False
+f = None
+while not f:
+    f = (glob.glob('/sys/class/drm/card*-DSI-1/dpms') or [None])[0]
+    if not f: time.sleep(1)
+fds = inputs(); on = None; fast = False; until = 0; look = time.monotonic() + 30; vnc = again = 0
+speed(False)
+while True:
+    s = rd(f) == 'On'
+    if s != on: light(s); on = s
+    if fast: time.sleep(.2); hit = drain(fds)
+    else: hit = select.select(fds, [], [], .25 if on else .1)[0] and drain(fds)
+    now = time.monotonic()
+    if now > vnc: hit = viewer() or hit; vnc = now + 1
+    if hit:
+        until = now + HOLD
+        if not fast or now > again: speed(True); fast = True; again = now + 5
+    elif fast and now > until: speed(False); fast = False
+    if now > look and not fast:                          # pick up devices that appeared later
+        for x in fds: os.close(x)
+        fds = inputs(); look = now + 30

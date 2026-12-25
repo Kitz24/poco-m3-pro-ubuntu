@@ -4,3 +4,21 @@ phosh-core phosh-mobile-settings phrog greetd iio-sensor-proxy gnome-console nau
 pipewire pipewire-pulse wireplumber alsa-utils alsa-ucm-conf upower power-profiles-daemon mesa-utils mesa-vulkan-drivers libgl1-mesa-dri
 snapd docker.io apparmor nftables iptables
 python3 nano less curl wget htop git ca-certificates usbutils pciutils e2fsprogs parted bash-completion man-db fonts-noto-color-emoji
+wayvnc
+tigervnc-standalone-server
+tigervnc-tools
+xfce4
+xfce4-terminal
+xfce4-notifyd
+xfce4-whiskermenu-plugin
+elementary-xfce-icon-theme
+yaru-theme-gtk
+yaru-theme-icon
+ubuntu-wallpapers
+mousepad
+ristretto
+dbus-x11
+xauth
+openssl
+gir1.2-adw-1
+gir1.2-gtk-4.0

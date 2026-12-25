@@ -24,8 +24,8 @@ chpasswd < /var/lib/poco/.pw; rm /var/lib/poco/.pw
 passwd -l root >/dev/null
 if [ -f /var/lib/poco/ssh-key.pub ]; then install -d -m700 -o krishna -g krishna /home/krishna/.ssh; install -m600 -o krishna -g krishna /var/lib/poco/ssh-key.pub /home/krishna/.ssh/authorized_keys; rm /var/lib/poco/ssh-key.pub; fi
 printf "PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin no\n" > /etc/ssh/sshd_config.d/10-poco.conf
-systemctl enable poco-hw.service poco-radio.service greetd.service serial-getty@ttyGS0.service bluetooth.service >/dev/null
-cp /etc/greetd/phrog.toml /etc/greetd/config.toml
+systemctl enable poco-hw.service poco-radio.service poco-screen.service poco-sshkeys.service greetd.service serial-getty@ttyGS0.service bluetooth.service >/dev/null
+glib-compile-schemas /usr/share/glib-2.0/schemas
 systemctl set-default graphical.target >/dev/null; systemctl mask NetworkManager-wait-online.service >/dev/null
 locale-gen en_US.UTF-8 en_IN.UTF-8 >/dev/null 2>&1 || true; echo "LANG=en_IN.UTF-8" > /etc/default/locale
 ln -sf /usr/share/zoneinfo/Asia/Kolkata /etc/localtime; echo Asia/Kolkata > /etc/timezone

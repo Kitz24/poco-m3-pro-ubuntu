@@ -1,0 +1,14 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -275,7 +275,10 @@
+ 		return;
+ 	}
+ 
+-	if (strcmp(interface, zwlr_output_power_manager_v1_interface.name) == 0) {
++	/* Phosh holds the output's power control and there can be only one holder:
++	 * without this wayvnc waits forever for the screen to be switched on. */
++	if (!getenv("WAYVNC_NO_OUTPUT_POWER") &&
++	    strcmp(interface, zwlr_output_power_manager_v1_interface.name) == 0) {
+ 		nvnc_trace("Registering new wlr_output_power_manager");
+ 		wlr_output_power_manager = wl_registry_bind(registry, id,
+ 					&zwlr_output_power_manager_v1_interface, 1);
