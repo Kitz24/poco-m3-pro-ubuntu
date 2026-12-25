@@ -1,0 +1,2 @@
+// wait for another install (store, updates) instead of failing
+DPkg::Lock::Timeout "120";

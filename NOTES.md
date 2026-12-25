@@ -124,3 +124,4 @@ Goal: Ubuntu booting directly on a new Linux kernel. Wanted: screen, storage, Wi
 - No 5 GHz network at the owner's place (phone and laptop both scanned), so 5 GHz stays untested. Speed tests against the laptop mislead: its own link is the slow one. Use an internet download.
 - Install prompts for the password appear on the phone's screen, not on the VNC desktop (one password agent per login).
 - Opera: official ARM build from deb.opera.com. Installed with `--no-install-recommends`.
+- 23:47: standard command line tools added (`ubuntu-standard`, `file`, ...; the base was minimal) and apt waits up to 120 s for a lock (`60-poco-lock`).
