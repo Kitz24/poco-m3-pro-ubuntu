@@ -22,3 +22,5 @@ xauth
 openssl
 gir1.2-adw-1
 gir1.2-gtk-4.0
+gnome-software-plugin-snap
+appstream

@@ -8,6 +8,7 @@ mkdir -p $S/usr/lib/modules $S/usr/lib/firmware $S/var/lib/poco
 cp -a overlay/. $S/
 cp -a $P/build/modroot/lib/modules/$K $S/usr/lib/modules/
 cp $P/stock/firmware/{soc2_2_ram_*,WIFI_RAM_CODE_soc2_2_*,WMT_SOC.cfg,BT_FW.cfg,wifi.cfg,txpowerctrl.cfg,nt36672c_tm_01_ts_fw.bin,aw87559_pid_5a_fm_0.bin} $S/usr/lib/firmware/
+printf '\n# 40 MHz channels on 2.4 GHz (the driver uses 20 without this)\nSta2gBw 1\n' >> $S/usr/lib/firmware/wifi.cfg
 # this phone's own factory radio data (stock/nvdata, never published); without it Wi-Fi is untuned and Bluetooth stays off
 [ -f $P/stock/nvdata/WIFI ] && cp $P/stock/nvdata/WIFI $S/var/lib/poco/wifi.bin && cp $P/stock/nvdata/BT_Addr $S/var/lib/poco/bt.bin || echo "NOTE: no factory radio data"
 printf 'krishna:%s\n' "$POCO_PASSWORD" > $S/var/lib/poco/.pw

@@ -120,3 +120,7 @@ Goal: Ubuntu booting directly on a new Linux kernel. Wanted: screen, storage, Wi
 - The touch firmware once needed a reload under load ("bad touch frame"), at the old voltage; not seen at 0.75 V.
 - VNC: `poco-vnc-desktop` (5900, Xtigervnc + XFCE) and `poco-vnc-phone` (5901, patched wayvnc), user services, switched in the VNC app. Password made on the phone at first use. Tested with a TV client (TLSVnc).
 - Wi-Fi is the limit for VNC: about 17 Mbit/s for scrolling text at 720p on a 2.4 GHz link.
+- Restarted 23:40 with everything permanent: automatic login, VNC desktop, 0.75 V, Wi-Fi all come back by themselves.
+- No 5 GHz network at the owner's place (phone and laptop both scanned), so 5 GHz stays untested. Speed tests against the laptop mislead: its own link is the slow one. Use an internet download.
+- Install prompts for the password appear on the phone's screen, not on the VNC desktop (one password agent per login).
+- Opera: official ARM build from deb.opera.com. Installed with `--no-install-recommends`.

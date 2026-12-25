@@ -24,3 +24,6 @@
 | VNC shows a grey picture | wayvnc waits for control over the screen's power, which Phosh already holds | one-line patch, `rootfs/patches/`, built with `rootfs/build-wayvnc.sh` |
 | "Failed to load application menu" on the VNC desktop | `XDG_MENU_PREFIX=gnome-` inherited from the phone session | set to `xfce-` in `vnc-desktop` |
 | Android's system partitions offered as drives | they are ordinary partitions to the file manager | hidden by `62-poco-internal-storage.rules` |
+| Browser at 4 frames/s on the VNC desktop | GTK and WebKit draw with OpenGL on the processor there | `GSK_RENDERER=cairo WEBKIT_DISABLE_DMABUF_RENDERER=1`: 51 frames/s. Using the graphics chip was slower (1.3), the picture has to be copied back |
+| Wi-Fi link only 72 Mbit/s on 2.4 GHz | the driver uses 20 MHz channels unless told otherwise | `Sta2gBw 1` in `wifi.cfg`: 150 Mbit/s link |
+| Store shows no apps | the app catalogue was missing | package `appstream`, then `apt update`; `gnome-software-plugin-snap` for snaps |

@@ -5,7 +5,7 @@
   screen by the processor: 6 ms at 2.0 GHz, 12 ms or more at the lower speeds it otherwise starts from."""
 import glob, os, select, signal, sys, time
 POL = '/sys/devices/system/cpu/cpufreq/policy%d/'
-FAST = {0: 2000000, 6: 1534000}
+FAST = {0: 2000000, 6: 1995000}
 HOLD = 2.0
 def rd(p):
     with open(p) as f: return f.read().strip()
