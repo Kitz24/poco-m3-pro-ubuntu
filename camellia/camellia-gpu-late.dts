@@ -44,22 +44,30 @@
 };
 
 &{/soc} {
+	/*
+	 * The vendor's voltages (0.625 V and up) rely on a per-chip calibration
+	 * that is not done here: at 0.65 V the GPU hung every few minutes and
+	 * once took the whole phone down. 0.75 V is what the A22 5G project
+	 * qualified for these speeds on the same chip (its patch 0131).
+	 * Do not add the speeds above 700 MHz: with 0.78125 V and 950 MHz the
+	 * UFS link failed within a minute.
+	 */
 	gpu_opp_table: opp-table-gpu {
 		compatible = "operating-points-v2";
 
 		opp-390000000 {
 			opp-hz = /bits/ 64 <390000000>;
-			opp-microvolt = <650000>;
+			opp-microvolt = <750000>;
 		};
 
 		opp-596000000 {
 			opp-hz = /bits/ 64 <596000000>;
-			opp-microvolt = <656250>;
+			opp-microvolt = <750000>;
 		};
 
 		opp-700000000 {
 			opp-hz = /bits/ 64 <700000000>;
-			opp-microvolt = <675000>;
+			opp-microvolt = <750000>;
 		};
 	};
 
