@@ -1,0 +1,10 @@
+#!/bin/sh
+# Installs the Newelle AI assistant (about 2 GB) and lets it run commands on the phone itself instead of inside its box.
+# It still asks before everything that is not a plain read-only command, see /usr/lib/poco/assistant. Run as root.
+# Undo the access: flatpak override --system --reset io.github.qwersyk.Newelle
+set -e
+A=io.github.qwersyk.Newelle
+command -v flatpak >/dev/null || apt-get install -y --no-install-recommends flatpak
+flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak info --system $A >/dev/null 2>&1 || flatpak install --system -y --noninteractive flathub $A
+flatpak override --system --talk-name=org.freedesktop.Flatpak $A

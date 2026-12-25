@@ -16,6 +16,7 @@
         <value type="int" value="32"/>
         <value type="int" value="33"/>
         <value type="int" value="34"/>
+        <value type="int" value="39"/>
         <value type="int" value="35"/>
         <value type="int" value="36"/>
         <value type="int" value="37"/>
@@ -77,6 +78,11 @@
     </property>
     <property name="plugin-34" type="string" value="systray">
       <property name="square-icons" type="bool" value="true"/>
+    </property>
+    <property name="plugin-39" type="string" value="launcher">
+      <property name="items" type="array">
+        <value type="string" value="in.poco.Assistant.desktop"/>
+      </property>
     </property>
     <property name="plugin-35" type="string" value="launcher">
       <property name="items" type="array">

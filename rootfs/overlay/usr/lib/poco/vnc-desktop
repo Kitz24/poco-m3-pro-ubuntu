@@ -21,7 +21,7 @@ done
 # Measured (tools/tests/web-bench.py): drawing with OpenGL on the processor gives 4 frames/s in the browser, cairo without dmabuf 51.
 # own message bus: otherwise apps already open on the phone's screen would open their windows there
 env -u WAYLAND_DISPLAY -u DBUS_SESSION_BUS_ADDRESS -u GNOME_SETUP_DISPLAY -u XDG_SESSION_ID -u SESSION_MANAGER DISPLAY=$D GDK_BACKEND=x11 QT_QPA_PLATFORM=xcb \
-  XDG_MENU_PREFIX=xfce- XDG_CONFIG_DIRS=/usr/share/poco/xdg:/etc/xdg XDG_DATA_DIRS=/usr/local/share:/usr/share:/var/lib/snapd/desktop \
+  XDG_MENU_PREFIX=xfce- XDG_CONFIG_DIRS=/usr/share/poco/xdg:/etc/xdg XDG_DATA_DIRS=/usr/local/share:/usr/share:/var/lib/flatpak/exports/share:/var/lib/snapd/desktop \
   XDG_SESSION_TYPE=x11 XDG_CURRENT_DESKTOP=XFCE XDG_SESSION_DESKTOP=xfce DESKTOP_SESSION=xfce LIBGL_ALWAYS_SOFTWARE=1 \
   GSK_RENDERER=cairo WEBKIT_DISABLE_DMABUF_RENDERER=1 \
   dbus-run-session -- xfce4-session
