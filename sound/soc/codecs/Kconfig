@@ -1245,6 +1245,11 @@ config SND_SOC_FS1815
 	depends on I2C && GPIOLIB
 	select REGMAP_I2C
 
+config SND_SOC_AW87559_CAMELLIA
+	tristate "Awinic AW87559 Camellia speaker amplifier"
+	depends on I2C && GPIOLIB
+	select REGMAP_I2C
+
 config SND_SOC_FS210X
 	tristate 'FourSemi FS2104/5S digital audio amplifier'
 	depends on I2C

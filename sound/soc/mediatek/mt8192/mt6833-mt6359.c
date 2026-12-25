@@ -358,6 +358,11 @@ static const struct snd_soc_dapm_route camellia_routes[] = {
 	{ "Speaker", NULL, "FS1815 OUT" },
 };
 
+static const struct snd_soc_dapm_route camellia_aw87559_routes[] = {
+	{ "AW87559 IN", NULL, "LINEOUT L" },
+	{ "Speaker", NULL, "AW87559 OUT" },
+};
+
 static const struct snd_kcontrol_new camellia_controls[] = {
 	SOC_DAPM_PIN_SWITCH("Speaker"),
 };
@@ -373,6 +378,7 @@ static int mt6833_mt6359_soc_card_probe(struct mtk_soc_card_data *soc_card_data,
 					bool legacy)
 {
 	struct snd_soc_card *card = soc_card_data->card_data->card;
+	struct device_node *amp;
 	int ret;
 
 	ret = mt8192_afe_gpio_init(card->dev);
@@ -388,6 +394,12 @@ static int mt6833_mt6359_soc_card_probe(struct mtk_soc_card_data *soc_card_data,
 		card->num_dapm_widgets = ARRAY_SIZE(camellia_widgets);
 		card->dapm_routes = camellia_routes;
 		card->num_dapm_routes = ARRAY_SIZE(camellia_routes);
+		amp = of_parse_phandle(card->dev->of_node, "aux-devs", 0);
+		if (of_device_is_compatible(amp, "xiaomi,camellia-aw87559")) {
+			card->dapm_routes = camellia_aw87559_routes;
+			card->num_dapm_routes = ARRAY_SIZE(camellia_aw87559_routes);
+		}
+		of_node_put(amp);
 		card->controls = camellia_controls;
 		card->num_controls = ARRAY_SIZE(camellia_controls);
 	}

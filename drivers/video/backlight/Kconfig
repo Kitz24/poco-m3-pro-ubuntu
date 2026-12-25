@@ -151,6 +151,13 @@ config BACKLIGHT_LM3697_CAMELLIA
 	help
 	  Control the bootloader-configured LM3697 LCD backlight on Camellia.
 
+config BACKLIGHT_KTD3137_CAMELLIA
+	tristate "Kinetic KTD3137 backlight on Xiaomi Camellia"
+	depends on I2C
+	select REGMAP_I2C
+	help
+	  Control the bootloader-configured KTD3137 LCD backlight on Camellia.
+
 config BACKLIGHT_ATMEL_LCDC
 	bool "Atmel LCDC Contrast-as-Backlight control"
 	depends on FB_ATMEL
