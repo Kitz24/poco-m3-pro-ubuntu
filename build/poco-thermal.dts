@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/dts-v1/;
+/plugin/;
+#include <dt-bindings/clock/mediatek,mt6833-clk.h>
+#include <dt-bindings/thermal/mediatek,lvts-thermal.h>
+
+/* 117 C is only logged until the readings are checked on this phone. */
+#define ZONE(name, sensor) \
+	name { \
+		polling-delay-passive = <100>; \
+		polling-delay = <1000>; \
+		thermal-sensors = <&poco_lvts sensor>; \
+		trips { \
+			trip-hot { temperature = <117000>; hysteresis = <2000>; type = "hot"; }; \
+		}; \
+	}
+
+&{/soc} {
+	efuse@11c10000 {
+		compatible = "mediatek,mt6833-efuse", "mediatek,efuse";
+		reg = <0 0x11c10000 0 0x1000>;
+		#address-cells = <1>;
+		#size-cells = <1>;
+		poco_lvts_calib: calib@1c0 {
+			reg = <0x1c0 0x58>;
+		};
+	};
+
+	poco_lvts: thermal-sensor@1100b000 {
+		compatible = "mediatek,mt6833-lvts-ap";
+		reg = <0 0x1100b000 0 0xc00>;
+		interrupts = <0 169 4>;
+		clocks = <&wifi_infra CLK_IFRAO_THERM>;
+		nvmem-cells = <&poco_lvts_calib>;
+		nvmem-cell-names = "lvts-calib-data-1";
+		#thermal-sensor-cells = <1>;
+	};
+};
+
+&{/} {
+	thermal-zones {
+		ZONE(little0-thermal, MT6833_AP_LITTLE0);
+		ZONE(little1-thermal, MT6833_AP_LITTLE1);
+		ZONE(big0-thermal, MT6833_AP_BIG0);
+		ZONE(big1-thermal, MT6833_AP_BIG1);
+		ZONE(gpu0-thermal, MT6833_AP_GPU0);
+		ZONE(gpu1-thermal, MT6833_AP_GPU1);
+		ZONE(soc-thermal, MT6833_AP_SOC);
+		ZONE(wifi-thermal, MT6833_AP_CONSYS);
+	};
+};

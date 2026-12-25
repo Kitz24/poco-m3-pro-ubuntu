@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Rotate
+Comment=Switch between portrait and landscape
+Exec=/usr/local/bin/rotate
+Icon=object-rotate-right
+Terminal=false
+Categories=Utility;

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Open the phone menu (calls, messages, settings) from Ubuntu
+PATH=/system/bin exec /usr/bin/nsenter -t 1 -m -- /system/bin/am start -n in.local.ubuntuhome/.Home --ez menu true >/dev/null 2>&1 </dev/null

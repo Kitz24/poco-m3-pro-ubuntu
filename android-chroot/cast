@@ -1,0 +1,16 @@
+#!/bin/sh
+# Picture + sound to the TV:  cast [on|off]   (no argument: turn on, or ask if already on)
+# Casting needs Google Play services, so it is only switched on while casting
+A(){ nsenter -t 1 -m -- /system/bin/"$@" 2>/dev/null </dev/null; }
+G="com.google.android.gsf com.google.android.gms"
+on(){
+  for p in $G; do A pm enable --user 0 $p >/dev/null; done
+  A am start -n 'com.android.settings/.Settings$WifiDisplaySettingsActivity' >/dev/null
+}
+off(){ for p in com.google.android.gms com.google.android.gsf; do A pm disable-user --user 0 $p >/dev/null; A am force-stop --user 0 $p >/dev/null; done; }
+case "$1" in on) on; exit;; off) off; exit;; esac
+if A pm list packages -e --user 0 com.google.android.gms | grep -qx package:com.google.android.gms; then
+  r=$(zenity --info --title="Cast to TV" --width=300 --text="Casting is switched on.\n\nTurn it off when you are done, to free memory for Ubuntu." --ok-label="Show TV list" --extra-button="Turn off"); c=$?
+  [ "$r" = "Turn off" ] && off
+  [ $c = 0 ] && on
+else on; fi

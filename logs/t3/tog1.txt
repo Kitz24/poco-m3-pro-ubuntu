@@ -1,0 +1,38 @@
+policy0 1s changes 2486 temp 41006
+policy0 2s changes 4963 temp 41021
+policy0 3s changes 7372 temp 40945
+policy0 4s changes 9695 temp 41037
+policy0 5s changes 12180 temp 41052
+policy0 6s changes 14459 temp 41174
+policy0 7s changes 16935 temp 41205
+policy0 8s changes 19460 temp 41159
+policy0 9s changes 21831 temp 41174
+policy0 10s changes 24296 temp 41098
+policy0 11s changes 26691 temp 41205
+policy0 12s changes 29152 temp 41098
+policy0 13s changes 31585 temp 41342
+policy0 14s changes 33934 temp 41159
+policy0 15s changes 36400 temp 41052
+policy0 16s changes 38668 temp 41220
+policy0 17s changes 41107 temp 41205
+policy0 DONE 43380 changes
+policy6 1s changes 3836 temp 44614
+policy6 2s changes 9185 temp 44476
+policy6 3s changes 14661 temp 44430
+policy6 4s changes 19915 temp 44736
+policy6 5s changes 25258 temp 45684
+policy6 6s changes 30550 temp 45867
+policy6 7s changes 35716 temp 45684
+policy6 8s changes 41164 temp 46051
+policy6 9s changes 46578 temp 45378
+policy6 10s changes 51871 temp 47320
+policy6 11s changes 57210 temp 45088
+policy6 12s changes 62441 temp 46922
+policy6 13s changes 67746 temp 45072
+policy6 14s changes 73127 temp 46433
+policy6 15s changes 78546 temp 45607
+policy6 16s changes 84002 temp 46020
+policy6 17s changes 89275 temp 46418
+policy6 DONE 94573 changes
+WATCH-END
+/ # 

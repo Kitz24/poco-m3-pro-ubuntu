@@ -1,0 +1,45 @@
+# other repositories and downloads: tools/fetch-sources.sh gets them
+/camellia/
+/a22x/
+/linux-a22x/
+/evergo/
+/upstream/
+/stock/src/
+/dl/
+/rootfs/ubuntu/
+/rootfs/*.tar.gz
+# private to one phone or person, never publish
+/stock/nvdata/
+/stock/live.dt[bs]
+/logs/t1/expdb*
+/logs/t1/pl_lk.txt
+/logs/t1/ramoops.txt
+/logs/t1/misc-ab.bin
+/logs/t3/expdb-reset.txt
+/rootfs/ssh-key.pub
+*.jks
+*token*.txt
+# build results
+/out/
+/build*.log
+/rootfs/*.log
+/build/*.log
+/build/*.img
+/build/*.img.gz
+/build/test-initramfs*.gz
+/build/mods.tgz
+/build/modroot*/
+/build/mods/
+/build/gpu[0-9]*/
+/build/wb[0-9]*/
+/build/wifi/
+/build/live/snd.tgz
+/build/live/config-before
+*.ko
+*.o
+*.mod
+*.mod.c
+.*.cmd
+modules.order
+Module.symvers
+__pycache__/

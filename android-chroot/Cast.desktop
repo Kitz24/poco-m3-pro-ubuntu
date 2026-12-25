@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Cast to TV
+Comment=Send picture and sound to the TV (choose PANASONIC TV)
+Exec=/usr/local/bin/cast
+Icon=applications-multimedia
+Terminal=false
+Categories=Utility;

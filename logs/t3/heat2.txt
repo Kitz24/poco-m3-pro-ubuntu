@@ -1,0 +1,17 @@
+cpu0 limit 500 MHz: 1056 ms, speed x time 528
+cpu0 limit 1032 MHz: 511 ms, speed x time 527
+cpu0 limit 2000 MHz: 263 ms, speed x time 526
+cpu6 limit 725 MHz: 264 ms, speed x time 191
+cpu6 limit 1274 MHz: 150 ms, speed x time 191
+cpu6 limit 1995 MHz: 96 ms, speed x time 191
+load 3 s 2000000 1995000 {'little0-thermal': 70, 'little1-thermal': 64, 'big0-thermal': 78, 'big1-thermal': 78, 'gpu0-thermal': 48, 'gpu1-thermal': 48, 'soc-thermal': 50, 'wifi-thermal': 52}
+load 6 s 2000000 1995000 {'little0-thermal': 73, 'little1-thermal': 67, 'big0-thermal': 82, 'big1-thermal': 82, 'gpu0-thermal': 51, 'gpu1-thermal': 50, 'soc-thermal': 53, 'wifi-thermal': 55}
+load 9 s 2000000 1995000 {'little0-thermal': 75, 'little1-thermal': 69, 'big0-thermal': 84, 'big1-thermal': 84, 'gpu0-thermal': 52, 'gpu1-thermal': 51, 'soc-thermal': 54, 'wifi-thermal': 56}
+load 12 s 2000000 1995000 {'little0-thermal': 76, 'little1-thermal': 70, 'big0-thermal': 85, 'big1-thermal': 85, 'gpu0-thermal': 53, 'gpu1-thermal': 53, 'soc-thermal': 55, 'wifi-thermal': 57}
+load 15 s 2000000 1903000 {'little0-thermal': 76, 'little1-thermal': 70, 'big0-thermal': 83, 'big1-thermal': 83, 'gpu0-thermal': 54, 'gpu1-thermal': 53, 'soc-thermal': 56, 'wifi-thermal': 57}
+load 18 s 2000000 1995000 {'little0-thermal': 77, 'little1-thermal': 71, 'big0-thermal': 86, 'big1-thermal': 86, 'gpu0-thermal': 55, 'gpu1-thermal': 54, 'soc-thermal': 56, 'wifi-thermal': 58}
+load 21 s 2000000 1903000 {'little0-thermal': 77, 'little1-thermal': 72, 'big0-thermal': 85, 'big1-thermal': 85, 'gpu0-thermal': 55, 'gpu1-thermal': 55, 'soc-thermal': 57, 'wifi-thermal': 59}
+load 24 s 2000000 1995000 {'little0-thermal': 79, 'little1-thermal': 72, 'big0-thermal': 87, 'big1-thermal': 88, 'gpu0-thermal': 55, 'gpu1-thermal': 55, 'soc-thermal': 57, 'wifi-thermal': 59}
+load 27 s 500000 725000 {'little0-thermal': 49, 'little1-thermal': 49, 'big0-thermal': 49, 'big1-thermal': 49, 'gpu0-thermal': 48, 'gpu1-thermal': 48, 'soc-thermal': 48, 'wifi-thermal': 48}
+5 s later {'little0-thermal': 44, 'little1-thermal': 44, 'big0-thermal': 44, 'big1-thermal': 44, 'gpu0-thermal': 44, 'gpu1-thermal': 44, 'soc-thermal': 44, 'wifi-thermal': 44}
+WATCH-END

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=TV (off)
+Comment=Show Ubuntu on a TV over VNC
+Exec=/usr/local/bin/tv-vnc
+Icon=video-display
+Terminal=false
+Categories=Network;

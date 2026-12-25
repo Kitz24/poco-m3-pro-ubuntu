@@ -1,0 +1,11 @@
+#!/bin/sh
+# Flip the phone between portrait and landscape:  rotate [portrait|landscape|auto]
+# Android rejects these calls if they inherit some terminals or sockets, so give them /dev/null
+a(){ nsenter -t 1 -m -- /system/bin/settings "$@" 2>/dev/null </dev/null; }
+put(){ a put system "$1" "$2" >/dev/null; }
+case "$1" in
+  auto) put accelerometer_rotation 1; exit;;
+  portrait) r=0;; landscape) r=1;;
+  *) [ "$(a get system user_rotation)" = 1 ] && r=0 || r=1;;
+esac
+put accelerometer_rotation 0; put user_rotation $r

@@ -1,0 +1,705 @@
+make: Entering directory '/home/krishna/poco-linux/camellia'
+make[1]: Entering directory '/home/krishna/poco-linux/camellia/camellia-connectivity/conn'
+os option: linux
+$MTK_PLATFORM is [mt6833]
+$WLAN_CHIP_ID is [6833]
+$MTK_COMBO_CHIP is [SOC2_1X1]
+  CC [M]  btif/common/mtk_btif.o
+  CC [M]  bt/hci/btmtk_stp.o
+  CC [M]  btif/common/mtk_btif_exp.o
+  CC [M]  wlan/adaptor/wmt_cdev_wifi.o
+  CC [M]  common/common_detect/wmt_detect_pwr.o
+wlan/core/gen4m/Makefile:612: wlan_6833_axi is kernel module
+  CC [M]  btif/common/btif_dma_plat.o
+$CCFLAG is [{-Wno-unused-value -Wno-unused-result -Wno-format -Wno-parentheses -DDRIVER_BUILD_DATE='"20261225203009"' -UMT6620 -UMT6628 -UMT5931 -UMT6630 -UMT6632 -UMT7663 -UCONNAC -USOC2_2X2 -UUT_TEST_MODE -UMT7915 -USOC3_0 -UMT7961 -USOC5_0 -USOC7_0 -DCFG_SUPPORT_DEBUG_FS=0 -DWLAN_INCLUDE_PROC -DCFG_SUPPORT_AGPS_ASSIST=0 -DCFG_SUPPORT_TSF_USING_BOOTTIME=1 -DARP_MONITER_ENABLE=1 -Wno-error -DLINUX -DSOC2_1X1 -DCONFIG_MTK_WIFI_VHT80 -DCFG_ENABLE_HOST_BUS_TIMEOUT=0 -DCFG_ANDORID_CONNINFRA_SUPPORT=0 -DCFG_SUPPORT_CONNAC2X=0 -DCFG_SUPPORT_CONNAC2X_2x2=0 -DCFG_SUPPORT_802_11AX=0 -DCFG_SUPPORT_802_11BE=0 -DCFG_SUPPORT_WIFI_6G=0 -DCFG_SUPPORT_TWT=0 -DCFG_TWT_SMART_STA=0 -DCFG_DRIVER_INITIAL_RUNNING_MODE=3 -DCFG_SUPPORT_DUAL_STA=1 -DCFG_PALMER -DCFG_MTK_ANDROID_WMT=1 -DCFG_SUPPORT_CONNINFRA=0 -DCFG_ANDORID_CONNINFRA_COREDUMP_SUPPORT=0 -DCFG_SUPPORT_PRE_ON_PHY_ACTION=0 -I/home/krishna/poco-linux/camellia/../vendor/mediatek/kernel_modules/connectivity/common/common_main/include -I/home/krishna/poco-linux/camellia/../vendor/mediatek/kernel_modules/connectivity/common/common_main/linux/include -DWMT_IDC_SUPPORT=0 -DMTK_WCN_WMT_STP_EXP_SYMBOL_ABSTRACT -DCFG_SUPPORT_POWER_THROTTLING=0 -DCFG_MTK_ANDROID_EMI=1 -DCFG_WIFI_IP_SET=1 -DCFG_BUILT_IN_DRIVER=0 -DCFG_SUPPORT_CHNL_CONFLICT_REVISE=0 -DCFG_SUPPORT_AEE=0 -DBUILD_QA_DBG=1 -D_HIF_AXI=1 -DCFG_DOWNLOAD_DYN_MEMORY_MAP=0 -DCFG_SUPPORT_PASSPOINT=1 -DCFG_HS20_DEBUG=1 -DCFG_ENABLE_GTK_FRAME_FILTER=1 -DCFG_MET_PACKET_TRACE_SUPPORT=1 -DCFG_MET_TAG_SUPPORT=0 -DCFG_TC3_FEATURE=0 -DCFG_TC10_FEATURE=0 -DCONFIG_MTK_MD_SUPPORT=0 -DCFG_TC1_FEATURE=0 -DCFG_SUPPORT_NAN=0 -DDBG=0 -I./wlan/core/gen4m/os -I./wlan/core/gen4m/os/linux/include -I./wlan/core/gen4m/include -I./wlan/core/gen4m/include/nic -I./wlan/core/gen4m/include/mgmt -I./wlan/core/gen4m/include/chips -I/home/krishna/poco-linux/camellia/drivers/misc/mediatek/base/power/include/ -I/home/krishna/poco-linux/camellia/drivers/misc/mediatek/include/mt-plat/ -I/home/krishna/poco-linux/camellia/drivers/misc/mediatek/performance/include/ -I/home/krishna/poco-linux/camellia/drivers/misc/mediatek/emi/mt6833 -I/home/krishna/poco-linux/camellia/drivers/misc/mediatek/emi/submodule -I/home/krishna/poco-linux/camellia/drivers/misc/mediatek/pmic/include/ -I/home/krishna/poco-linux/camellia/drivers/misc/mediatek/power_throttling/ -I/home/krishna/poco-linux/camellia/drivers/misc/mediatek/connectivity/common -I/home/krishna/poco-linux/camellia/drivers/devfreq/ -I/home/krishna/poco-linux/camellia/net -I/home/krishna/poco-linux/camellia/../vendor/mediatek/kernel_modules/connectivity/connfem/include/ -DCFG_MTK_MDDP_SUPPORT=0 -I./wlan/core/gen4m/os/linux/hif/common/include -I./wlan/core/gen4m/os/linux/hif/axi/include -DCONFIG_WLAN_DRV_BUILD_IN=0 -DCFG_SUPPORT_PKT_OFLD=1 -DCFG_SUPPORT_APF=0 -DCFG_SUPPORT_IGMP_OFLD=1 -DCFG_SUPPORT_RA_OFLD=1 -DCONFIG_WLAN_SERVICE=1 -DCONFIG_TEST_ENGINE_OFFLOAD=1 -I./wlan/core/gen4m/wlan_service/include -I./wlan/core/gen4m/wlan_service/service/include -I./wlan/core/gen4m/wlan_service/glue/osal/include -I./wlan/core/gen4m/wlan_service/glue/hal/include}]
+$MTK_WLAN_SERVICE is [{wlan_service/agent/agent.o wlan_service/service/service_test.o wlan_service/service/test_engine.o wlan_service/glue/osal/gen4m/sys_adaption_gen4m.o wlan_service/glue/osal/gen4m/net_adaption_gen4m.o wlan_service/glue/hal/gen4m/operation_gen4m.o}]
+  CC [M]  common/common_detect/wmt_detect.o
+  CC [M]  wlan/adaptor/fw_log_wifi.o
+  CC [M]  btif/common/btif_plat.o
+  CC [M]  wlan/adaptor/fw_log_ics.o
+  CC [M]  common/common_detect/sdio_detect.o
+  CC [M]  wlan/core/gen4m/os/linux/plat/mt6833/plat_priv.o
+  CC [M]  common/common_detect/mtk_wcn_stub_alps.o
+  CC [M]  wlan/adaptor/wlan_ring.o
+  CC [M]  wlan/core/gen4m/wlan_service/agent/agent.o
+  CC [M]  common/common_detect/wmt_gpio.o
+  CC [M]  wlan/core/gen4m/wlan_service/service/service_test.o
+  CC [M]  wlan/core/gen4m/wlan_service/service/test_engine.o
+wlan/adaptor/fw_log_ics.c:174:41: warning: format specifies type 'int' but the argument has type 'ssize_t' (aka 'long') [-Wformat]
+  174 |                         ICS_DBG_LIMITED("read:%d left:%d\n", read,
+      |                                               ~~             ^~~~
+      |                                               %zd
+wlan/adaptor/fw_log_ics.c:57:7: note: expanded from macro 'ICS_DBG_LIMITED'
+   56 |                         pr_info_ratelimited(PFX "%s[D]: " fmt, __func__, \
+      |                                                           ~~~
+   57 |                                 ##arg); \
+      |                                   ^~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:726:46: note: expanded from macro 'pr_info_ratelimited'
+  726 |         printk_ratelimited(KERN_INFO pr_fmt(fmt), ##__VA_ARGS__)
+      |                                             ~~~     ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:706:17: note: expanded from macro 'printk_ratelimited'
+  706 |                 printk(fmt, ##__VA_ARGS__);                             \
+      |                        ~~~    ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:512:60: note: expanded from macro 'printk'
+  512 | #define printk(fmt, ...) printk_index_wrap(_printk, fmt, ##__VA_ARGS__)
+      |                                                     ~~~    ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:484:19: note: expanded from macro 'printk_index_wrap'
+  484 |                 _p_func(_fmt, ##__VA_ARGS__);                           \
+      |                         ~~~~    ^~~~~~~~~~~
+wlan/adaptor/fw_log_ics.c:175:5: warning: format specifies type 'int' but the argument has type 'ssize_t' (aka 'long') [-Wformat]
+  174 |                         ICS_DBG_LIMITED("read:%d left:%d\n", read,
+      |                                                       ~~
+      |                                                       %zd
+  175 |                                 left_to_read);
+      |                                 ^~~~~~~~~~~~
+wlan/adaptor/fw_log_ics.c:57:7: note: expanded from macro 'ICS_DBG_LIMITED'
+   56 |                         pr_info_ratelimited(PFX "%s[D]: " fmt, __func__, \
+      |                                                           ~~~
+   57 |                                 ##arg); \
+      |                                   ^~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:726:46: note: expanded from macro 'pr_info_ratelimited'
+  726 |         printk_ratelimited(KERN_INFO pr_fmt(fmt), ##__VA_ARGS__)
+      |                                             ~~~     ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:706:17: note: expanded from macro 'printk_ratelimited'
+  706 |                 printk(fmt, ##__VA_ARGS__);                             \
+      |                        ~~~    ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:512:60: note: expanded from macro 'printk'
+  512 | #define printk(fmt, ...) printk_index_wrap(_printk, fmt, ##__VA_ARGS__)
+      |                                                     ~~~    ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:484:19: note: expanded from macro 'printk_index_wrap'
+  484 |                 _p_func(_fmt, ##__VA_ARGS__);                           \
+      |                         ~~~~    ^~~~~~~~~~~
+wlan/adaptor/fw_log_ics.c:183:38: warning: format specifies type 'int' but the argument has type 'ssize_t' (aka 'long') [-Wformat]
+  183 |         ICS_DBG("[Done] read:%d left:%d\n", read, left_to_read);
+      |                              ~~             ^~~~
+      |                              %zd
+wlan/adaptor/fw_log_ics.c:51:43: note: expanded from macro 'ICS_DBG'
+   51 |                         pr_info(PFX "%s[D]: " fmt, __func__, ##arg); \
+      |                                               ~~~              ^~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:585:34: note: expanded from macro 'pr_info'
+  585 |         printk(KERN_INFO pr_fmt(fmt), ##__VA_ARGS__)
+      |                                 ~~~     ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:512:60: note: expanded from macro 'printk'
+  512 | #define printk(fmt, ...) printk_index_wrap(_printk, fmt, ##__VA_ARGS__)
+      |                                                     ~~~    ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:484:19: note: expanded from macro 'printk_index_wrap'
+  484 |                 _p_func(_fmt, ##__VA_ARGS__);                           \
+      |                         ~~~~    ^~~~~~~~~~~
+wlan/adaptor/fw_log_ics.c:183:44: warning: format specifies type 'int' but the argument has type 'ssize_t' (aka 'long') [-Wformat]
+  183 |         ICS_DBG("[Done] read:%d left:%d\n", read, left_to_read);
+      |                                      ~~           ^~~~~~~~~~~~
+      |                                      %zd
+wlan/adaptor/fw_log_ics.c:51:43: note: expanded from macro 'ICS_DBG'
+   51 |                         pr_info(PFX "%s[D]: " fmt, __func__, ##arg); \
+      |                                               ~~~              ^~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:585:34: note: expanded from macro 'pr_info'
+  585 |         printk(KERN_INFO pr_fmt(fmt), ##__VA_ARGS__)
+      |                                 ~~~     ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:512:60: note: expanded from macro 'printk'
+  512 | #define printk(fmt, ...) printk_index_wrap(_printk, fmt, ##__VA_ARGS__)
+      |                                                     ~~~    ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:484:19: note: expanded from macro 'printk_index_wrap'
+  484 |                 _p_func(_fmt, ##__VA_ARGS__);                           \
+      |                         ~~~~    ^~~~~~~~~~~
+wlan/adaptor/fw_log_ics.c:200:44: warning: format specifies type 'int' but the argument has type 'ssize_t' (aka 'long') [-Wformat]
+  200 |                         ICS_DBG_LIMITED("written:%d left:%d\n", written,
+      |                                                  ~~             ^~~~~~~
+      |                                                  %zd
+wlan/adaptor/fw_log_ics.c:57:7: note: expanded from macro 'ICS_DBG_LIMITED'
+   56 |                         pr_info_ratelimited(PFX "%s[D]: " fmt, __func__, \
+      |                                                           ~~~
+   57 |                                 ##arg); \
+      |                                   ^~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:726:46: note: expanded from macro 'pr_info_ratelimited'
+  726 |         printk_ratelimited(KERN_INFO pr_fmt(fmt), ##__VA_ARGS__)
+      |                                             ~~~     ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:706:17: note: expanded from macro 'printk_ratelimited'
+  706 |                 printk(fmt, ##__VA_ARGS__);                             \
+      |                        ~~~    ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:512:60: note: expanded from macro 'printk'
+  512 | #define printk(fmt, ...) printk_index_wrap(_printk, fmt, ##__VA_ARGS__)
+      |                                                     ~~~    ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:484:19: note: expanded from macro 'printk_index_wrap'
+  484 |                 _p_func(_fmt, ##__VA_ARGS__);                           \
+      |                         ~~~~    ^~~~~~~~~~~
+wlan/adaptor/fw_log_ics.c:201:5: warning: format specifies type 'int' but the argument has type 'ssize_t' (aka 'long') [-Wformat]
+  200 |                         ICS_DBG_LIMITED("written:%d left:%d\n", written,
+      |                                                          ~~
+      |                                                          %zd
+  201 |                                 left_to_write);
+      |                                 ^~~~~~~~~~~~~
+wlan/adaptor/fw_log_ics.c:57:7: note: expanded from macro 'ICS_DBG_LIMITED'
+   56 |                         pr_info_ratelimited(PFX "%s[D]: " fmt, __func__, \
+      |                                                           ~~~
+   57 |                                 ##arg); \
+      |                                   ^~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:726:46: note: expanded from macro 'pr_info_ratelimited'
+  726 |         printk_ratelimited(KERN_INFO pr_fmt(fmt), ##__VA_ARGS__)
+      |                                             ~~~     ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:706:17: note: expanded from macro 'printk_ratelimited'
+  706 |                 printk(fmt, ##__VA_ARGS__);                             \
+      |                        ~~~    ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:512:60: note: expanded from macro 'printk'
+  512 | #define printk(fmt, ...) printk_index_wrap(_printk, fmt, ##__VA_ARGS__)
+      |                                                     ~~~    ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:484:19: note: expanded from macro 'printk_index_wrap'
+  484 |                 _p_func(_fmt, ##__VA_ARGS__);                           \
+      |                         ~~~~    ^~~~~~~~~~~
+wlan/adaptor/fw_log_ics.c:209:41: warning: format specifies type 'int' but the argument has type 'ssize_t' (aka 'long') [-Wformat]
+  209 |         ICS_DBG("[Done] written:%d left:%d\n", written,
+      |                                 ~~             ^~~~~~~
+      |                                 %zd
+wlan/adaptor/fw_log_ics.c:51:43: note: expanded from macro 'ICS_DBG'
+   51 |                         pr_info(PFX "%s[D]: " fmt, __func__, ##arg); \
+      |                                               ~~~              ^~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:585:34: note: expanded from macro 'pr_info'
+  585 |         printk(KERN_INFO pr_fmt(fmt), ##__VA_ARGS__)
+      |                                 ~~~     ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:512:60: note: expanded from macro 'printk'
+  512 | #define printk(fmt, ...) printk_index_wrap(_printk, fmt, ##__VA_ARGS__)
+      |                                                     ~~~    ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:484:19: note: expanded from macro 'printk_index_wrap'
+  484 |                 _p_func(_fmt, ##__VA_ARGS__);                           \
+      |                         ~~~~    ^~~~~~~~~~~
+wlan/adaptor/fw_log_ics.c:210:3: warning: format specifies type 'int' but the argument has type 'ssize_t' (aka 'long') [-Wformat]
+  209 |         ICS_DBG("[Done] written:%d left:%d\n", written,
+      |                                         ~~
+      |                                         %zd
+  210 |                 left_to_write);
+      |                 ^~~~~~~~~~~~~
+wlan/adaptor/fw_log_ics.c:51:43: note: expanded from macro 'ICS_DBG'
+   51 |                         pr_info(PFX "%s[D]: " fmt, __func__, ##arg); \
+      |                                               ~~~              ^~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:585:34: note: expanded from macro 'pr_info'
+  585 |         printk(KERN_INFO pr_fmt(fmt), ##__VA_ARGS__)
+      |                                 ~~~     ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:512:60: note: expanded from macro 'printk'
+  512 | #define printk(fmt, ...) printk_index_wrap(_printk, fmt, ##__VA_ARGS__)
+      |                                                     ~~~    ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:484:19: note: expanded from macro 'printk_index_wrap'
+  484 |                 _p_func(_fmt, ##__VA_ARGS__);                           \
+      |                         ~~~~    ^~~~~~~~~~~
+  CC [M]  wlan/core/gen4m/wlan_service/glue/osal/gen4m/sys_adaption_gen4m.o
+8 warnings generated.
+  LD [M]  btif/common/btif.o
+  CC [M]  wlan/core/gen4m/wlan_service/glue/osal/gen4m/net_adaption_gen4m.o
+  CC [M]  common/common_detect/drv_init/fm_drv_init.o
+  CC [M]  wlan/core/gen4m/wlan_service/glue/hal/gen4m/operation_gen4m.o
+  CC [M]  common/common_detect/drv_init/conn_drv_init.o
+  CC [M]  common/common_detect/drv_init/bluetooth_drv_init.o
+  LD [M]  wlan/adaptor/wmt_chrdev_wifi.o
+  CC [M]  common/common_detect/drv_init/wlan_drv_init.o
+  CC [M]  wlan/core/gen4m/common/dump.o
+wlan/core/gen4m/wlan_service/agent/agent.c:144:4: warning: unannotated fall-through between switch labels [-Wimplicit-fallthrough]
+  144 |                         case '\n':
+      |                         ^
+  CC [M]  wlan/core/gen4m/common/wlan_lib.o
+wlan/core/gen4m/wlan_service/agent/agent.c:144:4: note: insert '__attribute__((fallthrough));' to silence this warning
+  144 |                         case '\n':
+      |                         ^
+      |                         __attribute__((fallthrough)); 
+wlan/core/gen4m/wlan_service/agent/agent.c:144:4: note: insert 'break;' to avoid fall-through
+  144 |                         case '\n':
+      |                         ^
+      |                         break; 
+  CC [M]  common/common_detect/drv_init/common_drv_init.o
+  CC [M]  wlan/core/gen4m/common/wlan_oid.o
+  CC [M]  common/common_detect/drv_init/gps_drv_init.o
+  CC [M]  wlan/core/gen4m/common/wlan_bow.o
+  CC [M]  common/common_main/platform/mt6833.o
+  CC [M]  common/common_main/platform/mt6833_dbg.o
+  CC [M]  wlan/core/gen4m/common/debug.o
+1 warning generated.
+  CC [M]  common/common_main/platform/wmt_plat_alps.o
+  CC [M]  common/common_main/platform/mtk_wcn_consys_hw.o
+  CC [M]  wlan/core/gen4m/common/wlan_p2p.o
+  CC [M]  common/common_main/platform/mtk_wcn_dump_util.o
+  CC [M]  wlan/core/gen4m/common/wlan_he.o
+  CC [M]  wlan/core/gen4m/nic/nic.o
+wlan/core/gen4m/common/wlan_lib.c:1426:4: warning: unannotated fall-through between switch labels [-Wimplicit-fallthrough]
+ 1426 |                         case INIT_ADAPTER_FAIL:
+      |                         ^
+  CC [M]  wlan/core/gen4m/nic/nic_tx.o
+wlan/core/gen4m/common/wlan_lib.c:1426:4: note: insert '__attribute__((fallthrough));' to silence this warning
+ 1426 |                         case INIT_ADAPTER_FAIL:
+      |                         ^
+      |                         __attribute__((fallthrough)); 
+wlan/core/gen4m/common/wlan_lib.c:1426:4: note: insert 'break;' to avoid fall-through
+ 1426 |                         case INIT_ADAPTER_FAIL:
+      |                         ^
+      |                         break; 
+  CC [M]  wlan/core/gen4m/nic/nic_txd_v1.o
+wlan/core/gen4m/common/wlan_lib.c:9080:4: warning: unannotated fall-through between switch labels [-Wimplicit-fallthrough]
+ 9080 |                         case '\n':
+      |                         ^
+  CC [M]  wlan/core/gen4m/nic/nic_rxd_v1.o
+wlan/core/gen4m/common/wlan_lib.c:9080:4: note: insert '__attribute__((fallthrough));' to silence this warning
+ 9080 |                         case '\n':
+      |                         ^
+      |                         __attribute__((fallthrough)); 
+wlan/core/gen4m/common/wlan_lib.c:9080:4: note: insert 'break;' to avoid fall-through
+ 9080 |                         case '\n':
+      |                         ^
+      |                         break; 
+  CC [M]  wlan/core/gen4m/nic/nic_rx.o
+wlan/core/gen4m/common/wlan_oid.c:8622:2: warning: unannotated fall-through between switch labels [-Wimplicit-fallthrough]
+ 8622 |         case ParamDeviceStateD2:
+      |         ^
+wlan/core/gen4m/common/wlan_oid.c:8622:2: note: insert '__attribute__((fallthrough));' to silence this warning
+ 8622 |         case ParamDeviceStateD2:
+      |         ^
+      |         __attribute__((fallthrough)); 
+wlan/core/gen4m/common/wlan_oid.c:8622:2: note: insert 'break;' to avoid fall-through
+ 8622 |         case ParamDeviceStateD2:
+      |         ^
+      |         break; 
+wlan/core/gen4m/common/wlan_oid.c:8625:2: warning: unannotated fall-through between switch labels [-Wimplicit-fallthrough]
+ 8625 |         case ParamDeviceStateD3:
+      |         ^
+wlan/core/gen4m/common/wlan_oid.c:8625:2: note: insert '__attribute__((fallthrough));' to silence this warning
+ 8625 |         case ParamDeviceStateD3:
+      |         ^
+      |         __attribute__((fallthrough)); 
+wlan/core/gen4m/common/wlan_oid.c:8625:2: note: insert 'break;' to avoid fall-through
+ 8625 |         case ParamDeviceStateD3:
+      |         ^
+      |         break; 
+  CC [M]  common/common_main/platform/mtk_wcn_cmb_hw.o
+  CC [M]  wlan/core/gen4m/nic/nic_pwr_mgt.o
+common/common_main/platform/mtk_wcn_dump_util.c:93:41: warning: format specifies type 'unsigned int' but the argument has type 'UINT8 *' (aka 'unsigned char *') [-Wformat]
+   92 |                 WMT_PLAT_PR_INFO("mapidx=[%d] phy[%x] addr=[%x] sz=[%d]",
+      |                                                             ~~
+      |                                                             %s
+   93 |                                 mapped_tbl_idx, reg_addr->phy_addr, addr, reg_addr->size);
+      |                                                                     ^~~~
+././common/common_main/include/wmt_plat.h:60:46: note: expanded from macro 'WMT_PLAT_PR_INFO'
+   60 |                 pr_info(DFT_TAG "[I]%s:"  fmt, __func__, ##arg); \
+      |                                           ~~~              ^~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:585:34: note: expanded from macro 'pr_info'
+  585 |         printk(KERN_INFO pr_fmt(fmt), ##__VA_ARGS__)
+      |                                 ~~~     ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:512:60: note: expanded from macro 'printk'
+  512 | #define printk(fmt, ...) printk_index_wrap(_printk, fmt, ##__VA_ARGS__)
+      |                                                     ~~~    ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:484:19: note: expanded from macro 'printk_index_wrap'
+  484 |                 _p_func(_fmt, ##__VA_ARGS__);                           \
+      |                         ~~~~    ^~~~~~~~~~~
+common/common_main/platform/mtk_wcn_dump_util.c:131:53: warning: format specifies type 'char *' but the argument has type 'UINT32' (aka 'unsigned int') [-Wformat]
+  131 |                         WMT_PLAT_PR_WARN("[%s] can't get reg_addr [%d]", dump_item->base_addr);
+      |                                            ~~                            ^~~~~~~~~~~~~~~~~~~~
+      |                                            %u
+././common/common_main/include/wmt_plat.h:65:46: note: expanded from macro 'WMT_PLAT_PR_WARN'
+   65 |                 pr_warn(DFT_TAG "[W]%s:"  fmt, __func__, ##arg); \
+      |                                           ~~~              ^~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:565:37: note: expanded from macro 'pr_warn'
+  565 |         printk(KERN_WARNING pr_fmt(fmt), ##__VA_ARGS__)
+      |                                    ~~~     ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:512:60: note: expanded from macro 'printk'
+  512 | #define printk(fmt, ...) printk_index_wrap(_printk, fmt, ##__VA_ARGS__)
+      |                                                     ~~~    ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:484:19: note: expanded from macro 'printk_index_wrap'
+  484 |                 _p_func(_fmt, ##__VA_ARGS__);                           \
+      |                         ~~~~    ^~~~~~~~~~~
+common/common_main/platform/mtk_wcn_dump_util.c:131:48: warning: more '%' conversions than data arguments [-Wformat-insufficient-args]
+  131 |                         WMT_PLAT_PR_WARN("[%s] can't get reg_addr [%d]", dump_item->base_addr);
+      |                                                                    ~^
+././common/common_main/include/wmt_plat.h:65:29: note: expanded from macro 'WMT_PLAT_PR_WARN'
+   65 |                 pr_warn(DFT_TAG "[W]%s:"  fmt, __func__, ##arg); \
+      |                                           ^~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:565:29: note: expanded from macro 'pr_warn'
+  565 |         printk(KERN_WARNING pr_fmt(fmt), ##__VA_ARGS__)
+      |                                    ^~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:402:21: note: expanded from macro 'pr_fmt'
+  402 | #define pr_fmt(fmt) fmt
+      |                     ^~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:512:53: note: expanded from macro 'printk'
+  512 | #define printk(fmt, ...) printk_index_wrap(_printk, fmt, ##__VA_ARGS__)
+      |                                                     ^~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:484:11: note: expanded from macro 'printk_index_wrap'
+  484 |                 _p_func(_fmt, ##__VA_ARGS__);                           \
+      |                         ^~~~
+common/common_main/platform/mtk_wcn_dump_util.c:264:28: warning: format specifies type 'unsigned int' but the argument has type 'UINT8 *' (aka 'unsigned char *') [-Wformat]
+  263 |                         WMT_PLAT_PR_INFO("mapidx=[%d] phy[%x] addr=[%x] sz=[%d]",
+      |                                                                     ~~
+      |                                                                     %s
+  264 |                                 i, reg_addr->phy_addr, addr, reg_addr->size);
+      |                                                        ^~~~
+././common/common_main/include/wmt_plat.h:60:46: note: expanded from macro 'WMT_PLAT_PR_INFO'
+   60 |                 pr_info(DFT_TAG "[I]%s:"  fmt, __func__, ##arg); \
+      |                                           ~~~              ^~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:585:34: note: expanded from macro 'pr_info'
+  585 |         printk(KERN_INFO pr_fmt(fmt), ##__VA_ARGS__)
+      |                                 ~~~     ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:512:60: note: expanded from macro 'printk'
+  512 | #define printk(fmt, ...) printk_index_wrap(_printk, fmt, ##__VA_ARGS__)
+      |                                                     ~~~    ^~~~~~~~~~~
+/home/krishna/poco-linux/camellia/include/linux/printk.h:484:19: note: expanded from macro 'printk_index_wrap'
+  484 |                 _p_func(_fmt, ##__VA_ARGS__);                           \
+      |                         ~~~~    ^~~~~~~~~~~
+4 warnings generated.
+  CC [M]  wlan/core/gen4m/nic/nic_rate.o
+  CC [M]  common/common_main/core/wmt_ic_6628.o
+  CC [M]  wlan/core/gen4m/nic/cmd_buf.o
+  CC [M]  wlan/core/gen4m/nic/que_mgt.o
+2 warnings generated.
+  CC [M]  common/common_main/core/wmt_conf.o
+  CC [M]  common/common_main/core/stp_core.o
+  CC [M]  wlan/core/gen4m/nic/nic_cmd_event.o
+  CC [M]  common/common_main/core/wmt_ctrl.o
+2 warnings generated.
+  CC [M]  wlan/core/gen4m/nic/nic_umac.o
+  CC [M]  common/common_main/core/wmt_func.o
+  CC [M]  wlan/core/gen4m/nic/p2p_nic.o
+  CC [M]  common/common_main/core/wmt_core.o
+  CC [M]  common/common_main/core/psm_core.o
+  CC [M]  common/common_main/core/wmt_ic_soc.o
+  CC [M]  wlan/core/gen4m/os/linux/gl_init.o
+  CC [M]  common/common_main/core/wmt_lib.o
+  CC [M]  wlan/core/gen4m/os/linux/gl_kal.o
+  CC [M]  wlan/core/gen4m/os/linux/gl_bow.o
+  CC [M]  wlan/core/gen4m/os/linux/gl_wext.o
+  CC [M]  wlan/core/gen4m/os/linux/gl_wext_priv.o
+  CC [M]  wlan/core/gen4m/os/linux/gl_ate_agent.o
+  CC [M]  common/common_main/core/wmt_ic_6620.o
+  CC [M]  wlan/core/gen4m/os/linux/gl_qa_agent.o
+  CC [M]  common/common_main/core/stp_exp.o
+  CC [M]  common/common_main/core/wmt_ic_6632.o
+  CC [M]  wlan/core/gen4m/os/linux/gl_hook_api.o
+wlan/core/gen4m/os/linux/gl_init.c:6387:3: warning: unannotated fall-through between switch labels [-Wimplicit-fallthrough]
+ 6387 |                 case PROC_INIT_FAIL:
+      |                 ^
+wlan/core/gen4m/os/linux/gl_init.c:6387:3: note: insert '__attribute__((fallthrough));' to silence this warning
+ 6387 |                 case PROC_INIT_FAIL:
+      |                 ^
+      |                 __attribute__((fallthrough)); 
+wlan/core/gen4m/os/linux/gl_init.c:6387:3: note: insert 'break;' to avoid fall-through
+ 6387 |                 case PROC_INIT_FAIL:
+      |                 ^
+      |                 break; 
+wlan/core/gen4m/os/linux/gl_init.c:6391:3: warning: unannotated fall-through between switch labels [-Wimplicit-fallthrough]
+ 6391 |                 case NET_REGISTER_FAIL:
+      |                 ^
+wlan/core/gen4m/os/linux/gl_init.c:6391:3: note: insert '__attribute__((fallthrough));' to silence this warning
+ 6391 |                 case NET_REGISTER_FAIL:
+      |                 ^
+      |                 __attribute__((fallthrough)); 
+wlan/core/gen4m/os/linux/gl_init.c:6391:3: note: insert 'break;' to avoid fall-through
+ 6391 |                 case NET_REGISTER_FAIL:
+      |                 ^
+      |                 break; 
+wlan/core/gen4m/os/linux/gl_init.c:6408:3: warning: unannotated fall-through between switch labels [-Wimplicit-fallthrough]
+ 6408 |                 case ADAPTER_START_FAIL:
+      |                 ^
+  CC [M]  wlan/core/gen4m/os/linux/gl_rst.o
+wlan/core/gen4m/os/linux/gl_init.c:6408:3: note: insert '__attribute__((fallthrough));' to silence this warning
+ 6408 |                 case ADAPTER_START_FAIL:
+      |                 ^
+      |                 __attribute__((fallthrough)); 
+wlan/core/gen4m/os/linux/gl_init.c:6408:3: note: insert 'break;' to avoid fall-through
+ 6408 |                 case ADAPTER_START_FAIL:
+      |                 ^
+      |                 break; 
+wlan/core/gen4m/os/linux/gl_init.c:6413:3: warning: unannotated fall-through between switch labels [-Wimplicit-fallthrough]
+ 6413 |                 case BUS_SET_IRQ_FAIL:
+      |                 ^
+wlan/core/gen4m/os/linux/gl_init.c:6413:3: note: insert '__attribute__((fallthrough));' to silence this warning
+ 6413 |                 case BUS_SET_IRQ_FAIL:
+      |                 ^
+      |                 __attribute__((fallthrough)); 
+wlan/core/gen4m/os/linux/gl_init.c:6413:3: note: insert 'break;' to avoid fall-through
+ 6413 |                 case BUS_SET_IRQ_FAIL:
+      |                 ^
+      |                 break; 
+  CC [M]  wlan/core/gen4m/os/linux/gl_cfg80211.o
+  CC [M]  common/common_main/core/wmt_exp.o
+4 warnings generated.
+  CC [M]  wlan/core/gen4m/os/linux/gl_proc.o
+  CC [M]  common/common_main/core/btm_core.o
+  CC [M]  wlan/core/gen4m/os/linux/gl_sys.o
+  CC [M]  common/common_main/core/wmt_ic_6630.o
+  CC [M]  common/common_main/linux/hif_sdio.o
+  CC [M]  common/common_main/linux/stp_dbg_soc.o
+  CC [M]  wlan/core/gen4m/os/linux/gl_vendor.o
+  CC [M]  common/common_main/linux/stp_dbg_combo.o
+  CC [M]  common/common_main/linux/osal.o
+  CC [M]  common/common_main/linux/wmt_dev.o
+  CC [M]  wlan/core/gen4m/os/linux/platform.o
+  CC [M]  common/common_main/linux/stp_sdio.o
+  CC [M]  wlan/core/gen4m/os/linux/gl_p2p.o
+  CC [M]  common/common_main/linux/bgw_desense.o
+  CC [M]  wlan/core/gen4m/os/linux/gl_p2p_cfg80211.o
+  CC [M]  common/common_main/linux/wmt_idc.o
+  CC [M]  wlan/core/gen4m/os/linux/gl_p2p_init.o
+  CC [M]  common/common_main/linux/wmt_dbg.o
+  CC [M]  wlan/core/gen4m/os/linux/gl_p2p_kal.o
+  CC [M]  common/common_main/linux/stp_dbg.o
+  CC [M]  wlan/core/gen4m/os/linux/hif/common/hal_pdma.o
+common/common_main/linux/stp_sdio.c:3582:2: warning: call to '__warn_flushing_systemwide_wq' declared with 'warning' attribute: Please avoid flushing system-wide workqueues. [-Wattribute-warning]
+ 3582 |         flush_scheduled_work();
+      |         ^
+/home/krishna/poco-linux/camellia/include/linux/workqueue.h:772:2: note: expanded from macro 'flush_scheduled_work'
+  772 |         __warn_flushing_systemwide_wq();                                \
+      |         ^
+1 warning generated.
+  CC [M]  wlan/core/gen4m/os/linux/hif/common/kal_pdma.o
+  CC [M]  wlan/core/gen4m/os/linux/hif/common/dbg_pdma.o
+  CC [M]  wlan/core/gen4m/os/linux/hif/common/sw_wfdma.o
+  CC [M]  common/common_main/linux/wmt_user_proc.o
+  CC [M]  common/common_main/linux/wmt_proc_dbg.o
+  CC [M]  wlan/core/gen4m/os/linux/hif/axi/axi.o
+  CC [M]  common/common_main/linux/wmt_alarm.o
+wlan/core/gen4m/os/linux/gl_p2p_cfg80211.c:3308:3: warning: unannotated fall-through between switch labels [-Wimplicit-fallthrough]
+ 3308 |                 case NL80211_IFTYPE_STATION:
+      |                 ^
+  CC [M]  common/common_main/linux/fw_log_wmt.o
+wlan/core/gen4m/os/linux/gl_p2p_cfg80211.c:3308:3: note: insert '__attribute__((fallthrough));' to silence this warning
+ 3308 |                 case NL80211_IFTYPE_STATION:
+      |                 ^
+      |                 __attribute__((fallthrough)); 
+wlan/core/gen4m/os/linux/gl_p2p_cfg80211.c:3308:3: note: insert 'break;' to avoid fall-through
+ 3308 |                 case NL80211_IFTYPE_STATION:
+      |                 ^
+      |                 break; 
+wlan/core/gen4m/os/linux/gl_p2p_cfg80211.c:3321:3: warning: unannotated fall-through between switch labels [-Wimplicit-fallthrough]
+ 3321 |                 case NL80211_IFTYPE_P2P_GO:
+      |                 ^
+wlan/core/gen4m/os/linux/gl_p2p_cfg80211.c:3321:3: note: insert '__attribute__((fallthrough));' to silence this warning
+ 3321 |                 case NL80211_IFTYPE_P2P_GO:
+      |                 ^
+      |                 __attribute__((fallthrough)); 
+wlan/core/gen4m/os/linux/gl_p2p_cfg80211.c:3321:3: note: insert 'break;' to avoid fall-through
+ 3321 |                 case NL80211_IFTYPE_P2P_GO:
+      |                 ^
+      |                 break; 
+  CC [M]  wlan/core/gen4m/mgmt/ais_fsm.o
+  CC [M]  wlan/core/gen4m/mgmt/aaa_fsm.o
+  CC [M]  common/common_main/linux/stp_btif.o
+  CC [M]  wlan/core/gen4m/mgmt/assoc.o
+2 warnings generated.
+  CC [M]  common/wmt_build_in_adapter.o
+  CC [M]  wlan/core/gen4m/mgmt/auth.o
+  CC [M]  common/a22x_adapter.o
+  CC [M]  wlan/core/gen4m/mgmt/bss.o
+  CC [M]  common/debug_utility/ring.o
+  CC [M]  common/debug_utility/ring_emi.o
+  CC [M]  common/debug_utility/connsys_debug_utility.o
+  CC [M]  wlan/core/gen4m/mgmt/cnm.o
+  CC [M]  wlan/core/gen4m/mgmt/cnm_timer.o
+  CC [M]  wlan/core/gen4m/mgmt/cnm_mem.o
+wlan/core/gen4m/mgmt/ais_fsm.c:3149:2: warning: unannotated fall-through between switch labels [-Wimplicit-fallthrough]
+ 3149 |         case AIS_STATE_SCAN:
+      |         ^
+wlan/core/gen4m/mgmt/ais_fsm.c:3149:2: note: insert '__attribute__((fallthrough));' to silence this warning
+ 3149 |         case AIS_STATE_SCAN:
+      |         ^
+      |         __attribute__((fallthrough)); 
+wlan/core/gen4m/mgmt/ais_fsm.c:3149:2: note: insert 'break;' to avoid fall-through
+ 3149 |         case AIS_STATE_SCAN:
+      |         ^
+      |         break; 
+  CC [M]  wlan/core/gen4m/mgmt/hem_mbox.o
+  CC [M]  wlan/core/gen4m/mgmt/mib.o
+  CC [M]  wlan/core/gen4m/mgmt/privacy.o
+  CC [M]  wlan/core/gen4m/mgmt/rate.o
+  CC [M]  wlan/core/gen4m/mgmt/rlm.o
+  LD [M]  common/wmt_drv.o
+  CC [M]  wlan/core/gen4m/mgmt/rlm_domain.o
+  CC [M]  wlan/core/gen4m/mgmt/reg_rule.o
+1 warning generated.
+  CC [M]  wlan/core/gen4m/mgmt/rlm_obss.o
+  CC [M]  wlan/core/gen4m/mgmt/rlm_protection.o
+  CC [M]  wlan/core/gen4m/mgmt/rrm.o
+  CC [M]  wlan/core/gen4m/mgmt/rsn.o
+  CC [M]  wlan/core/gen4m/mgmt/saa_fsm.o
+  CC [M]  wlan/core/gen4m/mgmt/scan.o
+  CC [M]  wlan/core/gen4m/mgmt/scan_fsm.o
+  CC [M]  wlan/core/gen4m/mgmt/scan_cache.o
+  CC [M]  wlan/core/gen4m/mgmt/swcr.o
+  CC [M]  wlan/core/gen4m/mgmt/roaming_fsm.o
+wlan/core/gen4m/mgmt/rlm_domain.c:5625:43: warning: cast to smaller integer type 'uint16_t' (aka 'unsigned short') from 'void *' [-Wvoid-pointer-to-int-cast]
+ 5625 |         if (prAdapter->rWifiVar.u2CountryCode != (uint16_t)NULL) {
+      |                                                  ^~~~~~~~~~~~~~
+  CC [M]  wlan/core/gen4m/mgmt/tkip_mic.o
+  CC [M]  wlan/core/gen4m/mgmt/hs20.o
+  CC [M]  wlan/core/gen4m/mgmt/tdls.o
+1 warning generated.
+  CC [M]  wlan/core/gen4m/mgmt/wnm.o
+  CC [M]  wlan/core/gen4m/mgmt/qosmap.o
+  CC [M]  wlan/core/gen4m/mgmt/ap_selection.o
+wlan/core/gen4m/mgmt/scan.c:764:2: warning: unannotated fall-through between switch labels [-Wimplicit-fallthrough]
+  764 |         case BSS_TYPE_INFRASTRUCTURE:
+      |         ^
+  CC [M]  wlan/core/gen4m/mgmt/wmm.o
+wlan/core/gen4m/mgmt/scan.c:764:2: note: insert '__attribute__((fallthrough));' to silence this warning
+  764 |         case BSS_TYPE_INFRASTRUCTURE:
+      |         ^
+      |         __attribute__((fallthrough)); 
+wlan/core/gen4m/mgmt/scan.c:764:2: note: insert 'break;' to avoid fall-through
+  764 |         case BSS_TYPE_INFRASTRUCTURE:
+      |         ^
+      |         break; 
+  CC [M]  wlan/core/gen4m/mgmt/mddp.o
+  CC [M]  wlan/core/gen4m/mgmt/thrm.o
+  CC [M]  wlan/core/gen4m/mgmt/mscs.o
+  CC [M]  wlan/core/gen4m/mgmt/ie_sort.o
+  CC [M]  wlan/core/gen4m/mgmt/wlan_ring.o
+  CC [M]  wlan/core/gen4m/os/linux/gl_sa_log.o
+1 warning generated.
+  CC [M]  wlan/core/gen4m/mgmt/stats.o
+  CC [M]  wlan/core/gen4m/mgmt/p2p_dev_fsm.o
+  CC [M]  wlan/core/gen4m/mgmt/p2p_dev_state.o
+  CC [M]  wlan/core/gen4m/mgmt/p2p_role_fsm.o
+  CC [M]  wlan/core/gen4m/mgmt/p2p_role_state.o
+  CC [M]  wlan/core/gen4m/mgmt/p2p_func.o
+  CC [M]  wlan/core/gen4m/mgmt/p2p_scan.o
+  CC [M]  wlan/core/gen4m/mgmt/p2p_ie.o
+  CC [M]  wlan/core/gen4m/mgmt/p2p_rlm.o
+  CC [M]  wlan/core/gen4m/mgmt/p2p_assoc.o
+  CC [M]  wlan/core/gen4m/mgmt/p2p_bss.o
+  CC [M]  wlan/core/gen4m/mgmt/p2p_rlm_obss.o
+wlan/core/gen4m/mgmt/stats.c:193:2: warning: unannotated fall-through between switch labels [-Wimplicit-fallthrough]
+  193 |         case IP_PRO_ICMP:
+      |         ^
+wlan/core/gen4m/mgmt/stats.c:193:2: note: insert '__attribute__((fallthrough));' to silence this warning
+  193 |         case IP_PRO_ICMP:
+      |         ^
+      |         __attribute__((fallthrough)); 
+wlan/core/gen4m/mgmt/stats.c:193:2: note: insert 'break;' to avoid fall-through
+  193 |         case IP_PRO_ICMP:
+      |         ^
+      |         break; 
+wlan/core/gen4m/mgmt/stats.c:289:2: warning: unannotated fall-through between switch labels [-Wimplicit-fallthrough]
+  289 |         case IP_PRO_ICMP:
+      |         ^
+wlan/core/gen4m/mgmt/stats.c:289:2: note: insert '__attribute__((fallthrough));' to silence this warning
+  289 |         case IP_PRO_ICMP:
+      |         ^
+      |         __attribute__((fallthrough)); 
+wlan/core/gen4m/mgmt/stats.c:289:2: note: insert 'break;' to avoid fall-through
+  289 |         case IP_PRO_ICMP:
+      |         ^
+      |         break; 
+wlan/core/gen4m/mgmt/stats.c:911:10: warning: variable 'isPairwise' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  911 |                                         if ((mic_len &&
+      |                                             ^~~~~~~~~~~
+  912 |                                                         (u2KeyInfo
+      |                                                         ~~~~~~~~~~
+  913 |                                                 & WPA_KEY_INFO_MIC)) ||
+      |                                                 ~~~~~~~~~~~~~~~~~~~~~~~
+  914 |                                                 (!mic_len &&
+      |                                                 ~~~~~~~~~~~~
+  915 |                                                         (u2KeyInfo
+      |                                                         ~~~~~~~~~~
+  916 |                                                 & WPA_KEY_INFO_ENCR_KEY_DATA)
+      |                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  917 |                                                 )) {
+      |                                                 ~
+wlan/core/gen4m/mgmt/stats.c:929:9: note: uninitialized use occurs here
+  929 |                                 if (isPairwise)
+      |                                     ^~~~~~~~~~
+wlan/core/gen4m/mgmt/stats.c:911:6: note: remove the 'if' if its condition is always true
+  911 |                                         if ((mic_len &&
+      |                                         ^~~~~~~~~~~~~~~
+  912 |                                                         (u2KeyInfo
+      |                                                         ~~~~~~~~~~
+  913 |                                                 & WPA_KEY_INFO_MIC)) ||
+      |                                                 ~~~~~~~~~~~~~~~~~~~~~~~
+  914 |                                                 (!mic_len &&
+      |                                                 ~~~~~~~~~~~~
+  915 |                                                         (u2KeyInfo
+      |                                                         ~~~~~~~~~~
+  916 |                                                 & WPA_KEY_INFO_ENCR_KEY_DATA)
+      |                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  917 |                                                 )) {
+      |                                                 ~~
+  918 |                                                 m = 1;
+  919 |                                                 isPairwise = FALSE;
+  920 |                                         } else {
+      |                                           ~~~~~~
+  921 |                                                 DBGLOG(RX, WARN,
+      |                                                 ~~~~~~~~~~~~~~~~
+  922 |                                                         "WPA: EAPOL-Key (Group) without Mic/Encr bit");
+      |                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  923 |                                         }
+      |                                         ~
+wlan/core/gen4m/mgmt/stats.c:914:8: warning: variable 'isPairwise' is used uninitialized whenever '&&' condition is false [-Wsometimes-uninitialized]
+  914 |                                                 (!mic_len &&
+      |                                                  ^~~~~~~~
+wlan/core/gen4m/mgmt/stats.c:929:9: note: uninitialized use occurs here
+  929 |                                 if (isPairwise)
+      |                                     ^~~~~~~~~~
+wlan/core/gen4m/mgmt/stats.c:914:8: note: remove the '&&' if its condition is always true
+  914 |                                                 (!mic_len &&
+      |                                                  ^~~~~~~~~~~
+wlan/core/gen4m/mgmt/stats.c:787:21: note: initialize the variable 'isPairwise' to silence this warning
+  787 |                 uint8_t isPairwise;
+      |                                   ^
+      |                                    = '\0'
+  CC [M]  wlan/core/gen4m/mgmt/p2p_fsm.o
+  CC [M]  wlan/core/gen4m/mgmt/wapi.o
+4 warnings generated.
+  CC [M]  wlan/core/gen4m/chips/common/cmm_asic_connac.o
+wlan/core/gen4m/mgmt/p2p_role_fsm.c:148:4: warning: cast from 'void (*)(struct ADAPTER *)' to 'PFN_MGMT_TIMEOUT_FUNC' (aka 'void (*)(struct ADAPTER *, unsigned long)') converts to incompatible function type [-Wcast-function-type-mismatch]
+  148 |                         (PFN_MGMT_TIMEOUT_FUNC) p2pFsmRunEventCsaDoneTimeOut,
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+wlan/core/gen4m/mgmt/p2p_func.c:305:3: warning: unannotated fall-through between switch labels [-Wimplicit-fallthrough]
+  305 |                 case SCAN_CHANNEL_FULL:
+      |                 ^
+  CC [M]  wlan/core/gen4m/chips/common/dbg_connac.o
+wlan/core/gen4m/mgmt/p2p_func.c:305:3: note: insert '__attribute__((fallthrough));' to silence this warning
+  305 |                 case SCAN_CHANNEL_FULL:
+      |                 ^
+      |                 __attribute__((fallthrough)); 
+wlan/core/gen4m/mgmt/p2p_func.c:305:3: note: insert 'break;' to avoid fall-through
+  305 |                 case SCAN_CHANNEL_FULL:
+      |                 ^
+      |                 break; 
+wlan/core/gen4m/mgmt/p2p_func.c:1630:4: warning: unannotated fall-through between switch labels [-Wimplicit-fallthrough]
+ 1630 |                         case OP_MODE_ACCESS_POINT:
+      |                         ^
+wlan/core/gen4m/mgmt/p2p_func.c:1630:4: note: insert '__attribute__((fallthrough));' to silence this warning
+ 1630 |                         case OP_MODE_ACCESS_POINT:
+      |                         ^
+      |                         __attribute__((fallthrough)); 
+wlan/core/gen4m/mgmt/p2p_func.c:1630:4: note: insert 'break;' to avoid fall-through
+ 1630 |                         case OP_MODE_ACCESS_POINT:
+      |                         ^
+      |                         break; 
+wlan/core/gen4m/mgmt/p2p_func.c:3967:2: warning: unannotated fall-through between switch labels [-Wimplicit-fallthrough]
+ 3967 |         default:
+      |         ^
+wlan/core/gen4m/mgmt/p2p_func.c:3967:2: note: insert 'break;' to avoid fall-through
+ 3967 |         default:
+      |         ^
+      |         break; 
+1 warning generated.
+  CC [M]  wlan/core/gen4m/chips/common/fw_dl.o
+  CC [M]  wlan/core/gen4m/chips/soc2_1x1/soc2_1x1.o
+3 warnings generated.
+wlan/core/gen4m/chips/common/fw_dl.c:2388:9: warning: ROM code supports SEM-CTRL for ROM patch download [-W#pragma-messages]
+ 2388 | #pragma message("ROM code supports SEM-CTRL for ROM patch download")
+      |         ^
+1 warning generated.
+  LD [M]  wlan/core/gen4m/wlan_6833_axi.o
+  MODPOST Module.symvers
+WARNING: modpost: missing MODULE_DESCRIPTION() in wlan/adaptor/wmt_chrdev_wifi.o
+  CC [M]  btif/common/btif.mod.o
+  CC [M]  .module-common.o
+  CC [M]  common/wmt_drv.mod.o
+  CC [M]  bt/hci/btmtk_stp.mod.o
+  CC [M]  wlan/adaptor/wmt_chrdev_wifi.mod.o
+  CC [M]  wlan/core/gen4m/wlan_6833_axi.mod.o
+  LD [M]  btif/common/btif.ko
+  LD [M]  wlan/adaptor/wmt_chrdev_wifi.ko
+  LD [M]  wlan/core/gen4m/wlan_6833_axi.ko
+  LD [M]  bt/hci/btmtk_stp.ko
+  LD [M]  common/wmt_drv.ko
+make[1]: Leaving directory '/home/krishna/poco-linux/camellia/camellia-connectivity/conn'
+make: Leaving directory '/home/krishna/poco-linux/camellia'
+total 8612
+-rw-r--r-- 1 krishna krishna  175784 Dec 25 20:30 btif.ko
+-rw-r--r-- 1 krishna krishna   14560 Dec 25 20:30 btmtk_stp.ko
+-rw-r--r-- 1 krishna krishna      44 Dec 25 20:30 kernel-release
+-rw-r--r-- 1 krishna krishna 6973856 Dec 25 20:30 wlan_6833_axi.ko
+-rw-r--r-- 1 krishna krishna   64536 Dec 25 20:30 wmt_chrdev_wifi.ko
+-rw-r--r-- 1 krishna krishna 1578872 Dec 25 20:30 wmt_drv.ko

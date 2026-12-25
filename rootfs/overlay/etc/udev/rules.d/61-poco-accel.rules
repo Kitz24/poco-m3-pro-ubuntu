@@ -1,0 +1,2 @@
+# iio-sensor-proxy wants the raw axes of this sensor; overrides the device tree's mount-matrix
+SUBSYSTEM=="iio", ATTR{name}=="icm40607", ENV{ACCEL_MOUNT_MATRIX}="1, 0, 0; 0, 1, 0; 0, 0, 1"

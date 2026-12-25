@@ -1,0 +1,31 @@
+Synchronizing state of greetd.service with SysV service script with /usr/lib/systemd/systemd-sysv-install.
+Executing: /usr/lib/systemd/systemd-sysv-install enable greetd
+Synchronizing state of bluetooth.service with SysV service script with /usr/lib/systemd/systemd-sysv-install.
+Executing: /usr/lib/systemd/systemd-sysv-install enable bluetooth
+drwxr-xr-x 1 root    root    130 Dec 25 21:19 /
+drwxr-x--- 1 krishna krishna  62 Dec 25 21:59 /home/krishna
+drwx------ 1 root    root     28 Dec 25 22:28 /var/lib/poco
+BT_FW.cfg
+WIFI_RAM_CODE_soc2_2_1_1.bin
+WIFI_RAM_CODE_soc2_2_1a_1.bin
+WMT_SOC.cfg
+aw87559_pid_5a_fm_0.bin
+nt36672c_tm_01_ts_fw.bin
+regulatory.db
+regulatory.db.p7s
+soc2_2_ram_bt_1_1_hdr.bin
+soc2_2_ram_bt_1a_1_hdr.bin
+soc2_2_ram_mcu_1_1_hdr.bin
+soc2_2_ram_mcu_1a_1_hdr.bin
+soc2_2_ram_wifi_1_1_hdr.bin
+soc2_2_ram_wifi_1a_1_hdr.bin
+txpowerctrl.cfg
+wifi.cfg
+uid=1000(krishna) gid=1000(krishna) groups=1000(krishna),4(adm),20(dialout),27(sudo),29(audio),44(video),46(plugdev),994(input),990(render),105(netdev),988(bluetooth)
+/usr/libexec/phrog-greetd-session
+
+/usr/share/wayland-sessions:
+phosh.desktop
+config.toml
+phrog.toml
+enabled

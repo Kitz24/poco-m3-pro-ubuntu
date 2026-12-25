@@ -1,0 +1,6 @@
+ubuntu-minimal systemd-sysv systemd-resolved systemd-timesyncd systemd-zram-generator udev dbus kmod sudo locales tzdata openssh-server
+network-manager wpasupplicant iw bluez wireless-regdb rfkill
+phosh-core phosh-mobile-settings phrog greetd iio-sensor-proxy gnome-console nautilus gnome-text-editor gnome-calculator loupe epiphany-browser gnome-software gnome-bluetooth-sendto xdg-desktop-portal-gtk
+pipewire pipewire-pulse wireplumber alsa-utils alsa-ucm-conf upower power-profiles-daemon mesa-utils mesa-vulkan-drivers libgl1-mesa-dri
+snapd docker.io apparmor nftables iptables
+python3 nano less curl wget htop git ca-certificates usbutils pciutils e2fsprogs parted bash-completion man-db fonts-noto-color-emoji

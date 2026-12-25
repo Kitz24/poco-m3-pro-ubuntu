@@ -1,0 +1,93 @@
+make[1]: Entering directory '/home/krishna/poco-linux/out'
+  SYNC    include/config/auto.conf
+  GEN     Makefile
+  GEN     Makefile
+  CC      kernel/sched/rq-offsets.s
+  CALL    /home/krishna/poco-linux/camellia/scripts/checksyscalls.sh
+  CC      arch/arm64/kernel/process.o
+  CC      kernel/cpu.o
+  CC      fs/proc/cpuinfo.o
+  CC [M]  sound/soc/codecs/aw87559-camellia.o
+  CC      drivers/soc/mediatek/mtk-svs.o
+  AR      fs/proc/built-in.a
+  CC      drivers/base/core.o
+  AR      fs/built-in.a
+  CC      drivers/base/syscore.o
+  CC [M]  sound/soc/mediatek/mt8192/mt6833-mt6359.o
+  CC      kernel/sched/core.o
+  CC      arch/arm64/kernel/topology.o
+  CC      kernel/power/qos.o
+  CC      kernel/sched/fair.o
+  CC      kernel/sched/build_policy.o
+  CC [M]  drivers/gpu/drm/panfrost/panfrost_devfreq.o
+  CC      kernel/power/process.o
+  AR      drivers/soc/mediatek/built-in.a
+  AR      drivers/soc/built-in.a
+  CC      kernel/sched/build_utility.o
+  CC      kernel/power/energy_model.o
+  LD [M]  drivers/gpu/drm/panfrost/panfrost.o
+  AR      arch/arm64/kernel/built-in.a
+  AR      arch/arm64/built-in.a
+  CC      drivers/base/power/qos.o
+  CC      kernel/time/tick-common.o
+  CC      drivers/power/supply/power_supply_core.o
+  CC      drivers/thermal/thermal_core.o
+  AR      kernel/power/built-in.a
+  CC      drivers/thermal/thermal_sysfs.o
+  CC      drivers/thermal/thermal_trip.o
+  CC      drivers/thermal/thermal_helpers.o
+  AR      drivers/base/power/built-in.a
+  CC      drivers/base/arch_topology.o
+  CC      drivers/thermal/thermal_thresholds.o
+  AR      drivers/power/supply/built-in.a
+  AR      drivers/power/built-in.a
+  CC      drivers/thermal/thermal_of.o
+  AR      kernel/time/built-in.a
+  CC      drivers/thermal/gov_step_wise.o
+  CC      drivers/thermal/devfreq_cooling.o
+  CC      drivers/opp/cpu.o
+  CC      drivers/cpuidle/cpuidle.o
+  CC      drivers/thermal/mediatek/lvts_thermal.o
+  AR      kernel/sched/built-in.a
+  UPD     kernel/config_data
+  CC      drivers/devfreq/devfreq.o
+  AR      drivers/base/built-in.a
+  AR      drivers/opp/built-in.a
+  GZIP    kernel/config_data.gz
+  CC      kernel/configs.o
+  CC      drivers/devfreq/governor_passive.o
+  AR      drivers/cpuidle/built-in.a
+  AR      kernel/built-in.a
+  AR      drivers/thermal/mediatek/built-in.a
+  AR      drivers/thermal/built-in.a
+  AR      drivers/devfreq/built-in.a
+  AR      drivers/built-in.a
+  AR      built-in.a
+  AR      vmlinux.a
+  LD      vmlinux.o
+  MODPOST Module.symvers
+  CC      .vmlinux.export.o
+  LD [M]  drivers/gpu/drm/panfrost/panfrost.ko
+  CC [M]  sound/soc/codecs/aw87559-camellia.mod.o
+  LD [M]  sound/soc/mediatek/mt8192/mt6833-mt6359.ko
+  LD [M]  sound/soc/codecs/aw87559-camellia.ko
+  UPD     include/generated/utsversion.h
+  CC      init/version-timestamp.o
+  KSYMS   .tmp_vmlinux0.kallsyms.S
+  AS      .tmp_vmlinux0.kallsyms.o
+  LD      .tmp_vmlinux1
+  NM      .tmp_vmlinux1.syms
+  KSYMS   .tmp_vmlinux1.kallsyms.S
+  AS      .tmp_vmlinux1.kallsyms.o
+  LD      .tmp_vmlinux2
+  NM      .tmp_vmlinux2.syms
+  KSYMS   .tmp_vmlinux2.kallsyms.S
+  AS      .tmp_vmlinux2.kallsyms.o
+  LD      vmlinux.unstripped
+  NM      System.map
+  SORTTAB vmlinux.unstripped
+  OBJCOPY vmlinux
+  OBJCOPY modules.builtin.modinfo
+  GEN     modules.builtin
+  OBJCOPY arch/arm64/boot/Image
+make[1]: Leaving directory '/home/krishna/poco-linux/out'

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Phone
+Comment=Calls, messages and phone settings
+Exec=/usr/local/bin/phone-menu
+Icon=phone
+Terminal=false
+Categories=Utility;

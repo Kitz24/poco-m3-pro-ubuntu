@@ -1,0 +1,12 @@
+/dts-v1/;
+/plugin/;
+&speaker_bus {
+	poco_amp: amplifier@58 {
+		compatible = "xiaomi,camellia-aw87559";
+		reg = <0x58>;
+		reset-gpios = <&wifi_pinctrl 139 1>;
+	};
+};
+&{/sound} {
+	aux-devs = <&poco_amp>;
+};

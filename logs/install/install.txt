@@ -1,0 +1,1 @@
+image verified, erasing and writing /dev/sdc59

@@ -1,0 +1,30 @@
+#!/bin/bash
+# Phone screen only: open windows maximized, and refit them when the phone rotates
+[ "${DISPLAY%.0}" = ":0" ] || exit 0
+exec 9>/tmp/.fit-windows.lock; flock -n 9 || exit 0
+declare -A seen
+fit(){
+  local p; p=$(xprop -id "$1" _NET_WM_WINDOW_TYPE _NET_WM_STATE 2>/dev/null) || return
+  case "$p" in *TYPE_DESKTOP*|*TYPE_DOCK*|*TYPE_SPLASH*|*STATE_FULLSCREEN*) return;; esac
+  if [[ $p == *TYPE_DIALOG* || $p == *TYPE_UTILITY* ]]; then   # pop-ups: only pull back on screen
+    local ax ay aw ah X Y WIDTH HEIGHT WINDOW SCREEN
+    read -r ax ay aw ah _ < <(xprop -root _NET_WORKAREA | sed 's/.*= //; s/,//g')
+    eval "$(xdotool getwindowgeometry --shell "$1")"
+    if (( X+WIDTH > ax+aw || Y+HEIGHT > ay+ah || X < ax || Y < ay )); then
+      wmctrl -ir "$1" -e "0,$ax,$ay,$(( WIDTH<aw?WIDTH:aw )),$(( HEIGHT<ah-60?HEIGHT:ah-60 ))"; fi
+    return
+  fi
+  wmctrl -ir "$1" -b remove,maximized_vert,maximized_horz
+  local min ax ay aw ah
+  min=$(xprop -id "$1" WM_NORMAL_HINTS 2>/dev/null | sed -n 's/.*minimum size: \([0-9]*\) by.*/\1/p')
+  read -r ax ay aw ah _ < <(xprop -root _NET_WORKAREA | sed 's/.*= //; s/,//g')
+  if (( ${min:-0} > aw )); then sleep 0.1; wmctrl -ir "$1" -e "0,$ax,$ay,$aw,$((ah-72))"; return; fi   # app refuses to be this narrow
+  wmctrl -ir "$1" -b add,maximized_vert,maximized_horz
+}
+ids(){ xprop -root _NET_CLIENT_LIST | sed 's/.*# //; s/,//g'; }
+xprop -root -spy _NET_WORKAREA _NET_CLIENT_LIST 9>&- | while read -r line; do
+  case "$line" in
+    _NET_WORKAREA*) [ "$line" = "$area" ] && continue; area=$line; sleep 0.4; for w in $(ids); do seen[$w]=1; fit "$w"; done;;
+    _NET_CLIENT_LIST*) for w in $(ids); do [ -n "${seen[$w]}" ] || { seen[$w]=1; sleep 0.2; fit "$w"; }; done;;
+  esac
+done

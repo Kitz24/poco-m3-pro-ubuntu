@@ -1,0 +1,15 @@
+[Unit]
+Description=POCO M3 Pro Wi-Fi and Bluetooth
+After=poco-hw.service
+Wants=poco-hw.service
+Before=NetworkManager.service bluetooth.service
+[Service]
+Type=notify
+NotifyAccess=all
+TimeoutStartSec=90
+ExecStart=/usr/lib/poco/radio-start
+Restart=on-failure
+RestartSec=10
+StartLimitBurst=3
+[Install]
+WantedBy=multi-user.target

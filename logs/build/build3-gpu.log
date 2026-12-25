@@ -1,0 +1,16 @@
+CONFIG_OF_OVERLAY=y
+CONFIG_DRM_PANFROST=m
+CONFIG_COMMON_CLK_MT6833_MFGSYS=m
+make: Entering directory '/home/krishna/poco-linux/camellia'
+make[1]: Entering directory '/tmp/tmp.kdl9HEC7t0'
+  CC [M]  camellia-gpu-overlay.o
+  MODPOST Module.symvers
+  CC [M]  camellia-gpu-overlay.mod.o
+  CC [M]  .module-common.o
+  LD [M]  camellia-gpu-overlay.ko
+make[1]: Leaving directory '/tmp/tmp.kdl9HEC7t0'
+make: Leaving directory '/home/krishna/poco-linux/camellia'
+install: cannot stat '/home/krishna/poco-linux/build/wb3/mtk-pmic-wrap.ko': No such file or directory
+install: cannot stat '/home/krishna/poco-linux/build/wb3/mfd-core.ko': No such file or directory
+install: cannot stat '/home/krishna/poco-linux/build/wb3/mt6397.ko': No such file or directory
+install: cannot stat '/home/krishna/poco-linux/build/wb3/mt6359-regulator.ko': No such file or directory

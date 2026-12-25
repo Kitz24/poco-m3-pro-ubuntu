@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/dts-v1/;
+/plugin/;
+
+/* KTD3137 at 0x36: the stock driver overrides the 0x37 in the stock tree. */
+&speaker_bus {
+	backlight@36 {
+		compatible = "xiaomi,camellia-ktd3137";
+		reg = <0x36>;
+	};
+};

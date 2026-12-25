@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Fit windows to phone screen
+Exec=/usr/local/bin/fit-windows
+Terminal=false

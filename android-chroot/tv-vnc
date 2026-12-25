@@ -1,0 +1,24 @@
+#!/bin/bash
+# Share a 1080p Ubuntu desktop over VNC:  tv-vnc [start|stop|info]
+V=/root/.vnc; I=/root/Desktop/TV.desktop
+E="env -i HOME=/root USER=root TMPDIR=/tmp LANG=C.UTF-8 PULSE_SERVER=127.0.0.1 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+ip=$(ip -4 -o addr show wlan0 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | head -1)
+up(){ pgrep -f 'Xtigervnc :1 ' >/dev/null; }
+label(){ [ -e $I ] && ! grep -qxF "Name=$1" $I && sed -i "s|^Name=.*|Name=$1|" $I; }
+case "${1:-start}" in
+  stop) $E vncserver -kill :1; label "TV (off)"; exit;;
+  start) if ! up; then rm -f /tmp/.X1-lock /tmp/.X11-unix/X1 $V/localhost:5901.pid
+           $E vncserver -localhost no :1 -geometry 1920x1080 -depth 24 >/tmp/tv-vnc.log 2>&1; sleep 1; fi;;
+esac
+if up; then label "${ip:-no Wi-Fi} :5901"; m="On the TV's VNC app enter:
+
+Address:   ${ip:-NOT ON WI-FI}
+Port:   5901   (or display 1)
+Password:   $(cat $V/tv-password.txt)
+Username:   leave empty"
+else label "TV (off)"; m="VNC is off or did not start. See /tmp/tv-vnc.log"; fi
+echo "$m"
+if [ -n "$DISPLAY" ] && command -v zenity >/dev/null; then
+  r=$(zenity --info --title="Ubuntu on TV" --width=420 --text="<big>$m</big>" --ok-label="Keep on" --extra-button="Turn off" 2>/dev/null)
+  if [ "$r" = "Turn off" ]; then $0 stop; fi
+fi

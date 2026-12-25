@@ -1,0 +1,10 @@
+#!/bin/sh
+# Parts that must load in order: power chip, then graphics, sound, charging, buttons, clock.
+for m in mtk-pmic-wrap mt6397 mt6359-regulator; do modprobe $m || exit 1; done
+for m in camellia-gpu-overlay clk-mt6833-mfgcfg gpu-sched panfrost \
+         mt6360-core mt6360-adc mt6360_charger mt6359-fuel-gauge mtk-pmic-keys rtc-mt6397 \
+         snd-soc-mt6359 aw87559-camellia mt6833-mt6359 leds-mt6360; do
+    modprobe $m || echo "poco: $m did not load" >&2
+done
+n=0; while [ $n -lt 50 ] && ! ls /sys/bus/platform/devices/13000000.gpu/drm/renderD* >/dev/null 2>&1; do n=$((n+1)); sleep 0.1; done
+exit 0

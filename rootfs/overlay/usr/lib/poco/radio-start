@@ -1,0 +1,35 @@
+#!/bin/sh
+# Start the phone's MediaTek radio chip (Wi-Fi + Bluetooth). Stays running: the launcher serves the chip.
+set -eu
+cd /usr/lib/poco
+CAL=/var/lib/poco            # this phone's own factory radio data, copied from nvdata at install time
+modprobe mtk-pmic-wrap; modprobe mt6397; modprobe mt6359-regulator
+[ -L /sys/bus/platform/devices/mt6359-regulator/driver ] || { echo "power chip driver did not start" >&2; exit 1; }
+modprobe btif; modprobe wmt_drv
+if [ ! -c /dev/stpwmt ]; then
+    python3 -u ./wmtload.py hwinit
+    [ -L /sys/bus/platform/devices/18002000.consys/driver ] || { echo "radio chip did not start" >&2; exit 1; }
+    python3 -u ./wmtload.py soc set adie init
+fi
+ready=/run/poco-radio/ready; mkdir -p /run/poco-radio; rm -f "$ready"
+WMT_PATCH_SET=1_1 WMT_READY_FILE="$ready" python3 ./wmtlaunch.py serve &
+launcher=$!
+trap 'kill "$launcher" 2>/dev/null || true' EXIT
+n=0; while [ ! -f "$ready" ]; do kill -0 "$launcher"; n=$((n+1)); [ $n -lt 150 ] || { echo "radio launcher not ready" >&2; exit 1; }; sleep 0.1; done
+modprobe wmt_chrdev_wifi; modprobe wlan_6833_axi
+if [ -f $CAL/wifi.bin ]; then
+    python3 -c "import os,sys; f=os.open('/dev/wmtWifi',os.O_WRONLY); os.write(f,b'WR-BUF:NVRAM'+open(sys.argv[1],'rb').read())" $CAL/wifi.bin || echo "factory Wi-Fi tuning was not accepted" >&2
+fi
+for attempt in 1 2 3; do
+    if printf '1\n' > /dev/wmtWifi; then
+        n=0; while [ $n -lt 15 ] && [ ! -d /sys/class/net/wlan0 ]; do n=$((n+1)); sleep 1; done
+        [ -d /sys/class/net/wlan0 ] && break
+    else sleep 3; fi
+done
+[ -d /sys/class/net/wlan0 ] || echo "wlan0 did not appear" >&2
+if [ -f $CAL/bt.bin ] && [ ! -d /sys/module/btmtk_stp ]; then
+    addr=$(python3 -c "import sys; a=open(sys.argv[1],'rb').read(6); assert len(a)==6 and any(a) and not a[0]&1; print(a.hex(':').upper())" $CAL/bt.bin) &&
+        modprobe btmtk_stp "bdaddr=$addr" || echo "Bluetooth did not start" >&2
+fi
+systemd-notify --ready || true
+wait "$launcher"

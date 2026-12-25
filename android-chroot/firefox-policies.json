@@ -1,0 +1,46 @@
+{
+  "policies": {
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "DisablePocket": true,
+    "DontCheckDefaultBrowser": true,
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": "",
+    "NoDefaultBookmarks": true,
+    "Permissions": {
+      "Autoplay": {
+        "Default": "allow-audio-video"
+      }
+    },
+    "Preferences": {
+      "media.av1.enabled": {
+        "Value": false,
+        "Status": "default"
+      },
+      "media.autoplay.default": {
+        "Value": 0,
+        "Status": "default"
+      },
+      "dom.ipc.processCount": {
+        "Value": 2,
+        "Status": "default"
+      },
+      "browser.tabs.unloadOnLowMemory": {
+        "Value": true,
+        "Status": "default"
+      },
+      "browser.cache.disk.capacity": {
+        "Value": 102400,
+        "Status": "default"
+      },
+      "browser.newtabpage.activity-stream.showSponsoredTopSites": {
+        "Value": false,
+        "Status": "default"
+      },
+      "layout.css.devPixelsPerPx": {
+        "Value": "1.7",
+        "Status": "default"
+      }
+    }
+  }
+}
