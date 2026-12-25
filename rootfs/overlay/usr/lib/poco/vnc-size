@@ -1,0 +1,14 @@
+#!/bin/bash
+# Set the size of the VNC desktop and restart it (closes the apps open there). usage: vnc-size 1280x720 | 960x540
+[[ "$1" =~ ^([0-9]{3,4})x([0-9]{3,4})$ ]] || { echo "usage: vnc-size 1280x720"; exit 1; }
+H=${BASH_REMATCH[2]}; C="${XDG_CONFIG_HOME:-$HOME/.config}"; export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+panel() { pgrep -u "$(id -u)" -x xfce4-panel | head -1; }
+if [ "$(cat "$C/poco-vnc-size" 2>/dev/null)" != "$1" ]; then
+  echo "$1" > "$C/poco-vnc-size"; systemctl --user restart poco-vnc-desktop; sleep 2
+  for _ in $(seq 40); do [ -n "$(panel)" ] && break; sleep .5; done; sleep 3
+fi
+P=$(panel); [ -n "$P" ] || exit 1
+# menu and on-screen keyboard follow the height. After the restart: the settings service does not save when it is stopped.
+export DISPLAY=:5 XAUTHORITY="$XDG_RUNTIME_DIR/poco-vnc.xauth" "$(tr '\0' '\n' < "/proc/$P/environ" | grep ^DBUS_SESSION_BUS_ADDRESS=)"
+xfconf-query -c xfce4-panel -p /plugins/plugin-31/menu-height -n -t int -s $((H*3/4))
+gsettings set org.onboard.window.landscape dock-height $((H*35/100))
