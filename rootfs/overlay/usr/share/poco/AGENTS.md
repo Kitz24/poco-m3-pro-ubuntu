@@ -12,6 +12,7 @@ You are the assistant on this computer. This file is read before every answer. T
 | Part | What it is |
 |---|---|
 | TV desktop | user service `poco-vnc-desktop`: Xtigervnc on display `:5`, port 5900, with XFCE (`xfce4-panel`, `xfdesktop`, `xfwm4`, `thunar`) |
+| Login of the TV desktop | no password since 2026-12-26, the user wanted it. Back on: `/usr/lib/poco/vnc-password on` (restarts the TV desktop and closes its apps: ask first) |
 | Phone's own screen | Phosh, seen over VNC on port 5901 |
 | Desktop size | `/usr/lib/poco/vnc-size 1280x720` (restarts the TV desktop and closes its apps: ask first) |
 | Sound | PipeWire (`wpctl`). `poco-tv-sound` finds AirPlay TVs. `wpctl status` lists outputs, `wpctl set-default NUMBER` picks one |
