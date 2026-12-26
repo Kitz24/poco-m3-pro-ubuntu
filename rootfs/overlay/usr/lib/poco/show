@@ -49,6 +49,6 @@ if ! open; then
   setsid -f xfce4-terminal --disable-server --hide-menubar --title "$T" --dynamic-title-mode none --geometry $G -x /usr/lib/poco/show --window >/dev/null 2>&1 9>&-
 fi
 place "$*" >/dev/null 2>&1 9>&- &
-N=100; [[ "$*" == *sleep* || "$*" == *video* ]] && N=450      # 20 s, or 90 s if it is meant to take long, then report what there is
+N=100; [[ "$*" == *sleep* || "$*" == *video* || "$*" == *"windows check"* ]] && N=450      # 20 s, or 90 s if it is meant to take long, then report what there is
 for _ in $(seq $N); do [ -e "$D/code" ] && break; sleep .2; done
 report; exit "$(cat "$D/code" 2>/dev/null || echo 0)"

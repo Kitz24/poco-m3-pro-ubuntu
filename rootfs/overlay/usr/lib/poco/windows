@@ -1,0 +1,69 @@
+#!/bin/bash
+# Windows programs (Hangover = Wine for ARM): what is there, and why one does not work. For the assistant and for people. No password needed.
+# usage: windows status | windows check FILE_OR_NAME (starts it and explains problems) | windows stop NAME | windows stop-all
+export LC_ALL=C.UTF-8 BOX64_NOBANNER=1 WINEPREFIX="${WINEPREFIX:-$HOME/.wine}"; C="$WINEPREFIX/drive_c"
+if [ -z "$XDG_CURRENT_DESKTOP" ] && [ -z "$POCO_TEST" ]; then      # called from outside the TV desktop: use its settings
+  S=$(pgrep -u "$(id -u)" -x xfce4-session | head -1); [ -n "$S" ] && while IFS= read -r -d '' v; do case "$v" in DISPLAY=*|DBUS_SESSION_BUS_ADDRESS=*|XDG_*|XAUTHORITY=*) export "$v";; esac; done < "/proc/$S/environ"; unset WAYLAND_DISPLAY
+fi
+ok() { echo "  OK       $*"; }; bad() { echo "  PROBLEM  $*"; }; todo() { echo "  DO THIS  $*"; }; info() { echo "  INFO     $*"; }
+wins() { wmctrl -l 2>/dev/null | awk '$2 != -1' | cut -d' ' -f1 | sort; }
+programs() { find "$C/Program Files" "$C/Program Files (x86)" -maxdepth 4 -iname "*.exe" 2>/dev/null | grep -viE "/(Internet Explorer|Windows Media Player|Windows NT|Common Files)/|unins|update|setup|helper|crash"; }
+running() { ps -u "$(id -u)" -o pid=,rss=,pcpu=,args= | grep -iE "\.exe( |$)" | grep -viE "services\.exe|winedevice\.exe|plugplay\.exe|svchost\.exe|explorer\.exe|rpcss\.exe|start\.exe|conhost\.exe|tabtip\.exe|grep|poco/windows"; }
+case "$1" in
+status)
+  echo "WINDOWS PROGRAMS"
+  command -v wine >/dev/null && ok "$(wine --version 2>/dev/null)" || { bad "Wine is not installed"; exit 1; }
+  [ -d "$C/windows/system32" ] && ok "Windows folder: $C ($(du -sh "$WINEPREFIX" 2>/dev/null | cut -f1))" || bad "The Windows folder $WINEPREFIX is missing. The next start of any .exe makes a new one."
+  [ -d "$C/windows/mono" ] && ok ".NET support" || bad ".NET support is missing"
+  info "installed programs:"; programs | sed 's/^/             /'
+  info "running now (process, MB, % of a core):"; running | awk '{m=int($2/1024); p=$1; c=$3; $1=$2=$3=""; print "             " p, m " MB", c "%", $0}'
+  info "memory free: $(free -m | awk '/^Mem/{print $7}') MB, storage free: $(df -h --output=avail / | tail -1 | tr -d ' ')" ;;
+check)
+  f="$2"; [ -n "$f" ] || { echo "usage: windows check FILE_OR_NAME"; exit 2; }
+  f="${f/#\~/$HOME}"      # also inside quotes
+  [ -e "$f" ] || f=$( { programs; find "$HOME/Downloads" "$HOME/Desktop" -maxdepth 2 \( -iname "*.exe" -o -iname "*.msi" \) 2>/dev/null; } | grep -iF -- "$(basename -- "$f")" | head -1)
+  [ -e "$f" ] || { bad "Nothing found for '$2'"; info "installed: $(programs | xargs -d '\n' -n1 basename 2>/dev/null | paste -sd, )"; exit 1; }
+  f=$(realpath -- "$f"); echo "CHECKING $f"
+  K=$(python3 -I - "$f" <<'P'
+import struct, sys
+b = open(sys.argv[1], "rb").read(4096)
+if b[:8] == bytes.fromhex("d0cf11e0a1b11ae1"): print("msi"); sys.exit()
+if b[:2] != b"MZ": print("notwin"); sys.exit()
+o = struct.unpack_from("<I", b, 60)[0]
+if b[o:o+2] in (b"NE", b"LE"): print("16bit"); sys.exit()
+if b[o:o+4] != b"PE\0\0": print("dos"); sys.exit()
+m = struct.unpack_from("<H", b, o+4)[0]; magic = struct.unpack_from("<H", b, o+24)[0]; sub = struct.unpack_from("<H", b, o+24+68)[0]
+d = o+24+(112 if magic == 0x20b else 96)+14*8; net = struct.unpack_from("<I", b, d)[0] if d+4 <= len(b) else 0
+print({0x14c: "32-bit", 0x8664: "64-bit", 0xaa64: "ARM"}.get(m, "unknown processor"), ".NET" if net else "", "driver" if sub == 1 else "", "console" if sub == 3 else "")
+P
+  )
+  case "$K" in
+    notwin) bad "This is not a Windows program: $(file -b "$f" | cut -c1-80)"; todo "Download it again, it may be a web page or damaged."; exit 1 ;;
+    16bit|dos) bad "A very old program (16-bit or DOS). Wine cannot run it on this phone."; todo "Look for a newer version. DOS programs: sudo apt install dosbox"; exit 1 ;;
+    *driver*) bad "This is a Windows driver, not a program. Drivers never work here."; exit 1 ;;
+  esac
+  ok "type: $K"
+  [ "$(free -m | awk '/^Mem/{print $7}')" -lt 500 ] && bad "Little memory is free. Close other programs first."
+  L=$(mktemp); before=$(wins); cd "$(dirname -- "$f")" || exit 1; if [ "$K" = msi ]; then set -- msiexec /i "$f"; else set -- "$f"; fi
+  t0=$(date +%s%N); WINEDEBUG=fixme-all setsid wine "$@" > "$L" 2>&1 < /dev/null & p=$!; w=; n=0
+  while [ $n -lt 60 ]; do sleep .5; n=$((n+1)); w=$(comm -13 <(echo "$before") <(wins) | head -1); [ -n "$w" ] && break; kill -0 $p 2>/dev/null || break; done
+  s=$(( ($(date +%s%N) - t0) / 1000000000 )); sleep 2
+  if [ -n "$w" ]; then ok "its window opened after $s seconds: $(wmctrl -l | grep "^$w" | cut -d' ' -f5-)"
+  elif kill -0 $p 2>/dev/null; then bad "no window after $s seconds, but it is still running (slow start, or it works without a window)"
+  else wait $p; r=$?; if [[ "$K" == *console* ]] && [ $r = 0 ]; then ok "a program without a window, it ended normally"; else bad "it ended after $s seconds without opening a window (code $r)"; fi; fi
+  grep -v "^wine: created\|BOX64" "$L" | grep -oE 'Library [^ ]+ \(which is needed by [^)]*\) not found' | sort -u | while read -r _ d _ _ _ _ by _; do
+    bad "missing file: $d (needed by $(sed -E 's/.*\\+//; s/["\)]//g' <<<"$by"))"
+    case "${d,,}" in
+      mfc*|msvc*|vcruntime*|concrt*|vcomp*) todo "Install Microsoft Visual C++ (from microsoft.com: vc_redist.x86.exe for 32-bit, vc_redist.x64.exe for 64-bit) with a double-click, then try again." ;;
+      d3dx*|xinput*|x3daudio*|xaudio*) todo "This is DirectX for games: sudo apt install winetricks, then winetricks d3dx9" ;;
+      *) todo "Usually this file belongs next to the program: unpack the whole download, not only the .exe, or run its installer. Do not download single DLL files from the web." ;;
+    esac; done
+  grep -qiE "mshtml|gecko" "$L" && { bad "it wants to show web pages inside the program"; todo "Accept if Wine offers to install Gecko."; }
+  grep -qiE "mscoree|mono.*(not|fail)|System\.(IO|Type|Missing|Dll|TypeLoad|Reflection)[A-Za-z.]*Exception" "$L" && { bad "a problem with .NET"; todo "Look for a version for .NET Framework 4 or a self-contained one."; }
+  grep -qiE "Unhandled exception|page fault|Unhandled page" "$L" && { bad "the program crashed"; todo "Try an older or portable version, or the 32-bit one."; }
+  grep -qiE "ntoskrnl|\.sys|service.*fail" "$L" && info "it tried to use a driver or service, those do not work here"
+  echo "  INFO     messages (most are harmless when the window opened):"; grep -vE "BOX64|^$|fixme" "$L" | cut -c1-200 | sort | uniq -c | sort -rn | head -8 | sed 's/^/             /'; rm -f "$L" ;;
+stop) [ -n "$2" ] || exit 2; running | grep -iF -- "$2" | awk '{print $1}' | xargs -r kill && echo "stopped $2" || echo "nothing running for $2" ;;
+stop-all) wineserver -k; echo "all Windows programs closed" ;;
+*) echo "usage: windows status | check FILE_OR_NAME | stop NAME | stop-all"; exit 2 ;;
+esac
