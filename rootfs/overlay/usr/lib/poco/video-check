@@ -1,6 +1,6 @@
 #!/usr/bin/python3 -Wignore
 """Why is video on the TV choppy? Measures for 8 seconds while a video plays: how many pictures the phone draws, how many reach the TV, and what is busy."""
-import glob, os, re, socket, struct, subprocess, sys, threading, time
+import atexit, glob, json, os, re, socket, struct, subprocess, sys, threading, time
 import gi; gi.require_version('Gdk', '3.0')
 from gi.repository import Gdk
 def run(*a): return subprocess.run(a, capture_output=True, text=True).stdout
@@ -37,6 +37,21 @@ def cpu():
 def total(): f = [int(x) for x in open('/proc/stat').readline().split()[1:9]]; return sum(f), f[3]+f[4]
 spots = [(int(W*x), int(H*y)) for x in (.2, .35, .5, .65, .8) for y in (.25, .4, .55, .7)]
 def look(): return [Gdk.pixbuf_get_from_window(root, x, y, 12, 12).get_pixels() for x, y in spots]
+def stack(): return [int(x, 16) for x in re.findall(r'0x[0-9a-f]+', run('xprop', '-root', '_NET_CLIENT_LIST_STACKING').split('#')[-1])]
+def front():      # the chat and its terminal usually cover the video: browser to the front while measuring, then everything back as it was
+    apps = {int(l.split()[0], 16): l.split()[2] for l in run('wmctrl', '-lx').splitlines() if l.split()[1] != '-1'}; order = [i for i in stack() if i in apps]
+    web = [i for i in order if re.search(r'opera|epiphany|chrom|firefox', apps[i], re.I)]
+    if not web: return None
+    above = [int(x) for x in os.environ['POCO_ABOVE'].split()] if 'POCO_ABOVE' in os.environ else order[order.index(web[-1])+1:]; os.environ['POCO_ABOVE'] = ' '.join(map(str, above))
+    if above and not again: subprocess.run(['wmctrl', '-i', '-a', hex(web[-1])]); time.sleep(2)      # a covered browser stops drawing and needs a moment
+    def back():
+        for i in above: subprocess.run(['wmctrl', '-i', '-a', hex(i)]); time.sleep(.15)
+    atexit.register(back); return web[-1]
+def playing():      # does a browser play sound right now?
+    try: return any((o.get('info') or {}).get('state') == 'running' and (o['info'].get('props') or {}).get('media.class') == 'Stream/Output/Audio' for o in json.loads(run('pw-dump')))
+    except ValueError: return False
+if not again: time.sleep(.8)      # the visible terminal is still arranging the windows
+browser = front()
 ping = subprocess.Popen(['ping', '-q', '-i', '.2', '-c', str(SEC*5-4), next(iter(link()), ('192.168.1.1',))[0]], stdout=subprocess.PIPE, text=True)
 L = []; stop = False
 def watch():
@@ -50,7 +65,10 @@ T = time.monotonic()-a; stop = True; w.join(); c1, t1 = cpu(), total(); swap = (
 if not again and 3 <= fps < 20 and gaps and gaps[-1] > 1: ping.wait(); os.execv(sys.argv[0], [sys.argv[0], '--again'])      # just starting or loading: only a second look counts
 print('VIDEO (measured for 8 seconds)')
 if fps < 3:
-    say('PROBLEM', 'No video is playing on the screen right now, so there is nothing to measure.'); say('DO THIS', 'Start one, for example: /usr/lib/poco/play lofi beats. Wait 15 seconds, then run this again.'); sys.exit(1)
+    if not browser: say('PROBLEM', 'No browser is open, so there is no video to measure.')
+    elif playing(): say('PROBLEM', 'Sound is playing but the picture hardly moves (a still picture, paused behind an ad, or loading). Nothing to measure.')
+    else: say('PROBLEM', 'The browser is open but no video is running in it (paused, still loading, or another tab).')
+    say('DO THIS', 'Click play in the video and run this again. Or start one with much movement and measure, in one command: /usr/lib/poco/play big buck bunny; sleep 20; /usr/lib/poco/doctor video'); sys.exit(1)
 tick = os.sysconf('SC_CLK_TCK'); use = {n: 100*(c1[n]-c0.get(n, 0))/tick/T for n in c1}; busy = 100-100*(t1[1]-t0[1])/max(1, t1[0]-t0[0])
 web = sum(v for n, v in use.items() if re.match(r'opera|epiphany|WebKit|chrom|firefox', n)); vnc = use.get('Xtigervnc', 0)
 say('INFO', f'the phone draws {fps:.0f} pictures/s (a film has 24, most videos 25 to 30), longest stop {1000*gaps[-1] if gaps else 0:.0f} ms')
