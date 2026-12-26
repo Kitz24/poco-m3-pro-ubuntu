@@ -14,6 +14,8 @@ case "$1" in
   while :; do
     if [ -e "$D/job" ]; then
       mv "$D/job" "$D/run"; printf '\n\e[1;32m❯\e[0m \e[1m%s\e[0m\n' "$(cat "$D/run")"
+      # opened apps get their own session, otherwise they close together with the command
+      sed -i -E '1s/^(setsid -f )?gtk-launch /setsid -w gtk-launch /; 1s/^(setsid -f )?((exo-open|xdg-open|opera|thunar|libreoffice)( |$))/setsid -f \2/' "$D/run"
       script -qef -O "$D/log" -c 'ls() { command ls --color=auto "$@"; }; . "$XDG_RUNTIME_DIR/poco-show/run"' 8>&-; echo $? > "$D/code.new"; mv "$D/code.new" "$D/code"
     fi
     sleep .15

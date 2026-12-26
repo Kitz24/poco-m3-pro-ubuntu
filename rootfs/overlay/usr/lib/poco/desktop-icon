@@ -1,0 +1,12 @@
+#!/bin/bash
+# Put an installed app on the desktop, marked as trusted. usage: desktop-icon NAME (part of the name is enough if only one app fits)
+K="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")"; D=("$HOME/.local/share/applications" /usr/share/applications /var/lib/flatpak/exports/share/applications /var/lib/snapd/desktop/applications)
+[[ "$1" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "usage: desktop-icon NAME"; exit 2; }
+for d in "${D[@]}"; do [ -e "$d/${1%.desktop}.desktop" ] && { F="$d/${1%.desktop}.desktop"; break; }; done
+if [ -z "$F" ]; then
+  mapfile -t M < <(find -L "${D[@]}" -maxdepth 1 -iname "*${1%.desktop}*.desktop" 2>/dev/null)
+  [ ${#M[@]} = 1 ] || { echo "Not exactly one app fits '$1':"; printf '%s\n' "${M[@]##*/}"; exit 1; }
+  F="${M[0]}"
+fi
+T="$K/${F##*/}"; [ -e "$T" ] && { echo "Already on the desktop: $T"; exit 0; }
+install -m755 "$F" "$T" && gio set -t string "$T" metadata::xfce-exe-checksum "$(sha256sum "$T" | cut -d' ' -f1)" && echo "Added: $T"
