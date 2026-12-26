@@ -1,0 +1,29 @@
+#!/bin/bash
+# Add an installed app to the bottom bar of the TV desktop, or take it away.
+# usage: panel-button NAME | panel-button --remove NAME | panel-button --list
+K="$HOME/.config/xfce4/panel"; D=(/usr/share/poco/desktop "$HOME/.local/share/applications" /usr/share/applications /var/lib/flatpak/exports/share/applications /var/lib/snapd/desktop/applications)
+X() { xfconf-query -c xfce4-panel "$@"; }; L=/panels/panel-2/plugin-ids
+ids() { X -p $L | grep -E '^[0-9]+$'; }
+name() { sed -n 's/^Name=//p' "$K/launcher-$1"/*.desktop 2>/dev/null | head -1; }
+save() { local a=() i; for i in "$@"; do a+=(-t int -s "$i"); done; X -p $L -r; X -p $L -n -a "${a[@]}" && xfce4-panel -r && sleep 2; }
+[ -n "$DISPLAY" ] && ids >/dev/null || { echo "Works only on the TV desktop"; exit 1; }
+mapfile -t I < <(ids); [ ${#I[@]} -gt 0 ] || { echo "The bottom bar was not found"; exit 1; }
+case "$1" in
+  --list) for i in "${I[@]}"; do name "$i"; done; exit ;;
+  --remove) R=(); G=; for i in "${I[@]}"; do if [ -n "$2" ] && [ "$(name "$i" | tr A-Z a-z)" = "$(tr A-Z a-z <<<"$2")" ]; then G=$i; else R+=("$i"); fi; done
+    [ -n "$G" ] && [ ${#R[@]} -gt 0 ] || { echo "Not in the bar: $2. There are:"; for i in "${I[@]}"; do name "$i"; done; exit 1; }
+    save "${R[@]}"; echo "Removed: $2"; exit ;;
+esac
+[[ "$1" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "usage: panel-button NAME | --remove NAME | --list"; exit 2; }
+F=; for d in "${D[@]}"; do F=$(find -L "$d" -maxdepth 1 -iname "${1%.desktop}.desktop" 2>/dev/null | head -1); [ -n "$F" ] && break; done
+if [ -z "$F" ]; then
+  mapfile -t M < <(find -L "${D[@]:1}" -maxdepth 1 -iname "*${1%.desktop}*.desktop" 2>/dev/null)
+  [ ${#M[@]} = 1 ] || { echo "Not exactly one app fits '$1':"; printf '%s\n' "${M[@]##*/}"; exit 1; }
+  F="${M[0]}"
+fi
+W=$(sed -n 's/^Name=//p' "$F" | head -1)
+for i in "${I[@]}"; do [ "$(name "$i")" = "$W" ] && { echo "Already in the bar: $W"; exit 0; }; done
+N=100; while X -p /plugins/plugin-$N >/dev/null 2>&1 || [ -e "$K/launcher-$N" ]; do N=$((N+1)); done
+mkdir -p "$K/launcher-$N" && install -m644 "$F" "$K/launcher-$N/app.desktop" &&
+  X -p /plugins/plugin-$N -n -t string -s launcher && X -p /plugins/plugin-$N/items -n -a -t string -s app.desktop && save "${I[@]}" "$N" || { echo "Did not work"; exit 1; }
+ids | grep -qx "$N" && pgrep -u "$(id -u)" -x xfce4-panel >/dev/null && echo "Added to the bottom bar: $W"

@@ -31,6 +31,12 @@ You are the assistant on this computer. This file is read before every answer. T
 - **In the visible terminal almost everything runs by itself**: looking, logs, moving and copying (an old file is kept as `NAME.~1~`), writing new files, closing a frozen app (`pkill opera`), opening apps, settings of the desktop. **Still asks:** `rm`, `sudo`, installing, downloading, scripts (`bash`, `python3`), changing Wi-Fi, hidden files and private files. To delete, use `gio trash FILE` (goes to the bin, no question).
 - No commands that never end (`tail -f`, `journalctl -f`, plain `top`): use `-n 40`, `top -bn1`.
 
+## Finish the job
+- Do the whole task yourself. Opening a settings window and telling the user where to click is not a result.
+- "Success" of a command does not mean it worked. Look whether the change is really there, then say it is done.
+- An option does not exist: read `NAME --help`, do not guess again. Look at `ls /usr/lib/poco/`, there may be a ready command for it.
+- Really not possible: say plainly what is missing.
+
 ## When something is broken
 The desktop icon **Fix problems** runs the doctor without you.
 Do not guess and do not give up after one try:
@@ -51,6 +57,8 @@ Known causes:
 
 ## Recipes
 **Put an app on the desktop.** `/usr/lib/poco/show '/usr/lib/poco/desktop-icon NAME'`, for example `opera`. If several apps fit, it lists them.
+
+**Bottom bar (dock).** Add an app: `/usr/lib/poco/show '/usr/lib/poco/panel-button NAME'`, for example `Terminal` or `opera`. Take away: `panel-button --remove NAME`. What is in it: `panel-button --list`. Never change `xfce4-panel` with `xfconf-query` yourself.
 
 **Install an app.** First `apt-cache policy NAME`. Prefer `apt`, then Flathub (`flatpak search NAME`), then snap. It must exist for ARM (`arm64`, `aarch64`); files for `amd64` or `x86_64` and Windows `.exe` files do not run here.
 
