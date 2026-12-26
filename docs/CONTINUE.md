@@ -17,10 +17,14 @@ The approved scope is in [REQUIREMENTS.md](../REQUIREMENTS.md); the detailed dia
 ## Next: check in Ubuntu
 - [x] Wi-Fi reconnects after a restart; SSH; Docker with a web server and limits; a snap; speaker
 - [ ] 5 GHz Wi-Fi; volume buttons inside Phosh; Bluetooth audio
-- [ ] Release `v0.1` is older than the fixes of the first evening (no SSH host keys, low GPU voltage): build and upload a new one
+- Images are never published: they contain firmware that is not ours (`tools/get-firmware.sh`, README)
 - [ ] Brightness slider; power button lock; rotation on all four sides and its lock switch
 - [ ] Full power-off (the driver registers, never tried)
 - [ ] Fast charging with a wall charger (needs the battery temperature first; input is 1 A since 2026-12-26)
+  - **The 1 A from the cable is our own cap, not the hardware's** (phone sold with 18 W). It is set in two places: the driver (`patches/0002-charger-input-limit.patch`) and `usr/lib/poco/charge-limit`; change both. The 0.5 A into the battery is a separate limit.
+  - Measured 2026-12-26, two hours of game + TV stream: 1 A just keeps the battery level (-21 mA on average), chip 76-79 C.
+  - Order: battery temperature with automatic cut-off, then a higher input limit (charger type reads "Unknown", so weak chargers are not recognised), then 9 V.
+- [ ] Idea: stop charging at 60-80 %, the phone is always plugged in (needs a driver change)
 
 ## Next boot image (one flash)
 Already on the `kernel` branch: the storage "hid" fix. Still to do:
@@ -68,7 +72,7 @@ It also needs Xiaomi-specific modem files, call audio and SIM setup. Never write
 - TV sound: not yet tested after a restart of the phone. Bluetooth sound from the phone: never tested.
 - Owner to try: brightness slider, power and volume buttons, sideways rotation, power-off.
 - 5 GHz Wi-Fi: no such network at the owner's place yet.
-- The release image `v0.1` is outdated. Next boot image: UFS hid fix, `ldo_vemc_1` always on, mount matrix, backlight link, flashlight, rescue shell locked.
+- Next boot image: UFS hid fix, `ldo_vemc_1` always on, mount matrix, backlight link, flashlight, rescue shell locked.
 - Microphone (2026-12-26): main one is AIN0, a second weaker one is AIN3 (not used yet, would allow noise cancelling). A headset microphone is untested. Voice in a real app: owner to try.
 - After restarting PipeWire by hand, sound can take about 75 s to come back: PipeWire and xdg-desktop-portal wait for each other. Does not happen at startup.
 - SSH takes the password from anywhere. If the phone ever gets a public address or a port forward, choose a long password first.

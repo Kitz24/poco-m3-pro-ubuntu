@@ -11,8 +11,8 @@ On the rooted phone, copy at least `boot_a`, `boot_b`, `nvdata`, `nvram`, `nvcfg
 
 ## 2. Flash the boot image
 ```
-gunzip -k boot-image4.img.gz                 # from release v0.1
-fastboot flash boot_a boot-image4.img
+# there are no ready-made images: build both with BUILD.md first
+fastboot flash boot_a build/new-flash.img
 fastboot reboot
 ```
 With Android's data still in place, the phone shows a text screen "Hello from native Linux" and gives a root shell on USB (`/dev/ttyACM0`).
@@ -21,19 +21,19 @@ With Android's data still in place, the phone shows a text screen "Hello from na
 ```
 cd ~/poco-linux/build
 python3 pcmd.py 'uname -a'                                       # is the phone answering?
-python3 ppush.py ubuntu-share.img.gz /ubuntu.img.gz              # into the phone's memory
+python3 ppush.py ubuntu.img.gz /ubuntu.img.gz              # into the phone's memory
 python3 ppush.py ../tools/install-to-userdata.sh /install.sh
-python3 pcmd.py "sh /install.sh $(cut -c1-64 ubuntu-share.img.sha256) 6442450944" 180
+python3 pcmd.py "sh /install.sh $(cut -c1-64 ubuntu.img.sha256) 6442450944" 180
 python3 pcmd.py 'reboot -f'
 ```
 The installer checks that the target is this phone's `userdata` by name, start and size, verifies the image, writes it and reads it back.
 Only continue after `INSTALL-OK`. It refuses other phones: check your own partition before changing those numbers.
 
 ## 4. First start
-User `krishna`, password `123456` in the release image. Change it right away with `passwd`.
+User `krishna`, with the password you chose as `POCO_PASSWORD`.
 On the login screen, the keyboard icon at the bottom left switches from digits to letters.
 
-The release image has no radio data. Copy your own from the phone's `nvdata` partition (reading only), then restart:
+An image built without `stock/nvdata` has no radio data. Copy your own from the phone's `nvdata` partition (reading only), then restart:
 ```
 sudo mount -o ro,noload /dev/disk/by-partlabel/nvdata /mnt
 sudo cp /mnt/APCFG/APRDEB/WIFI /var/lib/poco/wifi.bin; sudo cp /mnt/APCFG/APRDEB/BT_Addr /var/lib/poco/bt.bin
@@ -44,7 +44,7 @@ These copy commands were not run on the phone in this form: the installed system
 
 ## 5. Get in from a computer
 - **USB cable:** `POCO_PIN=yourpassword python3 build/ucmd.py 'command'` runs a command as root. `build/shot.sh out.png` takes a screenshot.
-- **SSH over Wi-Fi:** `ssh krishna@ADDRESS`. Since 2026-12-26 a key or the password works, from anywhere (the owner's wish). The release image `v0.1` is older and accepts only keys (`/home/krishna/.ssh/authorized_keys`).
+- **SSH over Wi-Fi:** `ssh krishna@ADDRESS`. Since 2026-12-26 a key or the password works, from anywhere (the owner's wish).
 - **All daily work from the laptop:** `tools/poco` (run it without arguments for the list).
 - If `/dev/ttyACM0` says permission denied: `sudo setfacl -m u:$USER:rw /dev/ttyACM0`.
 

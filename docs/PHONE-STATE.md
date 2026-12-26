@@ -2,7 +2,7 @@
 
 Checked on the running phone on 2026-12-26 14:05. A phone installed from this repository would miss everything on this page.
 Add a line here whenever something is changed by hand. Files in `rootfs/overlay/` are not listed: they are the same in both places
-(`tools/poco diff PATH` compares).
+(`tools/poco diff PATH` compares). Private details are in `docs/LOCAL.md`, which is not in git.
 
 ## Programs
 | What | How it got there |
@@ -29,10 +29,10 @@ Add a line here whenever something is changed by hand. Files in `rootfs/overlay/
 - `~/.config/poco-*` files are switches: `vnc-open` (no VNC password), `vnc-closed` (VNC only from the phone itself), `vnc-size`, `assistant` (our Newelle settings were applied).
 - User services switched on: `poco-vnc-desktop`, `poco-moonlight`, `poco-tv-sound`. `poco-vnc-phone` is off.
 - `~/.config/autostart/org.kde.kdeconnect.daemon.desktop` (TV desktop only), `~/.config/mimeapps.list` (.exe opens with Wine, PDF with Chrome).
-- TV desktop, made by hand: buttons for Opera, terminal and Chrome in the bottom bar; icons for KDE Connect, WinRAR and "TV files" (`ftp://192.168.1.31:6572/`); link `~/SD card`.
+- TV desktop, made by hand: buttons for Opera, terminal and Chrome in the bottom bar; icons for KDE Connect, WinRAR and "TV files" (an FTP address, see `docs/LOCAL.md`); link `~/SD card`.
 - `~/AGENTS.md`: the assistant's notes plus its own "Learned" section. `tools/poco notes` keeps that section.
 - `/var/lib/poco/`: this phone's radio data (`wifi.bin`, `bt.bin`, private) and the originals of replaced files.
-- Memory card of the owner (exFAT) with **real private documents**: never format it, delete from it or open its files.
+- Memory card of the owner (exFAT) with **their own files**: never format it, delete from it or open its files.
 
 ## Not tested yet
 After a restart: the memory card opens by itself, 1 A charging. Everything else came back by itself on 2026-12-26 12:49.

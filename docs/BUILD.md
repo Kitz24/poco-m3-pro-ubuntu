@@ -1,6 +1,6 @@
 # Build from source
 
-The scripts expect the repository at `~/poco-linux`. About 20 GB of disk space is needed.
+The scripts expect the repository at `~/poco-linux`. About 35 GB of disk space is needed.
 
 Tools (Arch names): `clang lld llvm dtc bc bison flex cpio python android-tools mkbootimg e2fsprogs qemu-system-aarch64 qemu-user-static qemu-user-static-binfmt`,
 and `subuid`/`subgid` entries for your user, so that the Ubuntu tree can be built without root.
@@ -8,6 +8,7 @@ and `subuid`/`subgid` entries for your user, so that the Ubuntu tree can be buil
 ```
 git clone https://github.com/Kitz24/poco-m3-pro-ubuntu ~/poco-linux && cd ~/poco-linux
 tools/fetch-sources.sh                       # kernel branch, reference projects, Alpine, Ubuntu base
+tools/get-firmware.sh                        # Wi-Fi, touch and speaker firmware from Xiaomi's official package (4.8 GB)
 build/make-dtbs.sh                           # -> build/poco4.dtb
 build/build-kernel.sh                        # -> out/, build/modroot/
 STOCK=/path/to/your/stock/boot_a.img build/make-flash-image.sh build/new-flash.img

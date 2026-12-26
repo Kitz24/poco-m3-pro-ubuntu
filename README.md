@@ -51,10 +51,9 @@ no chroot, no container. Installed on the phone on 2026-12-25.
 | branch `main` | scripts, device tree sources, Ubuntu files, firmware, logs, documentation |
 | branch `kernel` | complete kernel source: one commit with the untouched upstream snapshot, one with our changes |
 | `patches/` | our kernel changes as one patch (the same as the second commit) |
-| release `v0.1` | ready-made boot image, Ubuntu image, kernel modules |
 | `build/` | device tree, boot image and test scripts, USB console tools |
 | `rootfs/` | how the Ubuntu image is made; `rootfs/overlay/` is copied into it |
-| `stock/` | Xiaomi firmware files, stock kernel config, stock device tree (IDs removed) |
+| `stock/` | firmware checksums (files: see below), stock kernel config, stock device tree (IDs removed) |
 | `tools/` | source download, installer, privacy check, stress tests |
 | `android-chroot/` | scripts from the earlier chroot setup |
 | `logs/` | test and build logs |
@@ -66,8 +65,21 @@ factory radio data (`stock/nvdata`), the partition and `/sdcard` backup, raw boo
 the original device tree with the serial number, the SSH key, the app signing key and every password.
 `tools/check-private.py` looks for them before a commit.
 
-**Before making this repository public:** `stock/firmware` and the release images contain Xiaomi, MediaTek, Novatek
-and Awinic firmware that is not ours to license. Remove them first, and have users extract them from their own phone.
+## Firmware: get it from Xiaomi
+
+Wi-Fi, Bluetooth, the touchscreen and the speaker need firmware made by Xiaomi, MediaTek, Novatek and Awinic. It is not ours
+to publish, so it is not here. `tools/get-firmware.sh` takes it out of Xiaomi's official MIUI package and compares all 97 files with
+the checksums in `stock/firmware.sha256`:
+
+    tools/get-firmware.sh                  # downloads 4.8 GB, needs about 12 GB free
+    tools/get-firmware.sh PACKAGE.tgz      # when you already have the package
+
+- Package: `camellia_in_global_images_V14.0.6.0.TKSINXM_20230922.0000.00_13.0_in_940393ef3c.tgz` (India, MIUI 14.0.6.0, Android 13)
+- Address: <https://cdnorg.d.miui.com/V14.0.6.0.TKSINXM/camellia_in_global_images_V14.0.6.0.TKSINXM_20230922.0000.00_13.0_in_940393ef3c.tgz>
+  (the same path on `bn.d.miui.com` works too; `bigota` and `hugeota` refuse it). Both checked on 2026-12-26.
+- Inside: `images/super.img`, partition `vendor_a`, folder `/firmware`.
+
+There are no ready-made images for the same reason: they would contain this firmware. Build your own with [docs/BUILD.md](docs/BUILD.md).
 
 ## Built on
 

@@ -8,7 +8,10 @@
 /dl/
 /rootfs/ubuntu/
 /rootfs/*.tar.gz
+# Xiaomi/MediaTek/Novatek/Awinic firmware, not ours to publish: tools/get-firmware.sh gets it
+/stock/firmware/
 # private to one phone or person, never publish
+/docs/LOCAL.md
 /stock/nvdata/
 /stock/live.dt[bs]
 /logs/t1/expdb*
