@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* Removes the boot-time device first: its register addresses are fixed when it is created. */
+/dts-v1/;
+/plugin/;
+&{/soc/mmc@11240000} { status = "disabled"; };
