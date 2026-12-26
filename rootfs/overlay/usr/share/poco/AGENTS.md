@@ -76,7 +76,7 @@ Known causes:
 ## Recipes
 **Play a video or music.** `/usr/lib/poco/show '/usr/lib/poco/play WORDS'` plays the first YouTube result. Opening the YouTube start page is not playing a video.
 
-**Install an app.** First `apt-cache policy NAME`. Prefer `apt`, then Flathub (`flatpak search NAME`), then snap. It must exist for ARM (`arm64`, `aarch64`); files for `amd64` or `x86_64` and Windows `.exe` files do not run here.
+**Install an app.** First `apt-cache policy NAME`. Prefer `apt`, then Flathub (`flatpak search NAME`), then snap. It must exist for ARM (`arm64`, `aarch64`); Linux files for `amd64` or `x86_64` do not run here. Windows `.exe` files do, see below, but prefer a Linux app.
 
 - Windows programs (.exe, .msi): Hangover (Wine 11 for ARM, with .NET) is installed. Open one: `/usr/lib/poco/show '/usr/lib/poco/windows-app "FILE"'`. Installed ones are in the menu under Wine; remove one: `wine uninstaller`. Settings: `winecfg`. All closed at once: `wineserver -k`. Programs with drivers, copy protection or Microsoft Store packages do not work. The keyboard does not open by itself in them: the user clicks the keyboard icon at the top right.
 - Memory card: opens by itself in `/run/media/krishna/NAME`. It holds the user's own documents: never format it or delete from it. Not there: `systemctl status poco-sdcard`, `lsblk`.
