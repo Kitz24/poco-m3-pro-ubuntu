@@ -24,7 +24,7 @@ case "$1" in
   done ;;
 ""|-*) echo "usage: show 'COMMAND' | show --last"; exit 2 ;;
 esac
-exec 9>"$D/lock"; flock -w 65 9 || { echo "NOT STARTED. Another command is still running. Wait with: /usr/lib/poco/show --last"; exit 1; }
+exec 9>"$D/lock"; flock -w 95 9 || { echo "NOT STARTED. Another command is still running. Wait with: /usr/lib/poco/show --last"; exit 1; }
 open() { ! flock -n "$D/alive" true; }; touch "$D/alive"
 busy() { open && { [ -e "$D/job" ] || { [ -e "$D/log" ] && [ ! -e "$D/code" ]; }; }; }
 for _ in $(seq 150); do busy || break; sleep .2; done      # wait up to 30 s for the command before
@@ -49,6 +49,6 @@ if ! open; then
   setsid -f xfce4-terminal --disable-server --hide-menubar --title "$T" --dynamic-title-mode none --geometry $G -x /usr/lib/poco/show --window >/dev/null 2>&1 9>&-
 fi
 place "$*" >/dev/null 2>&1 9>&- &
-N=100; [[ "$*" == *sleep* || "$*" == *video* ]] && N=300      # 20 s, or 60 s if it is meant to take long, then report what there is
+N=100; [[ "$*" == *sleep* || "$*" == *video* ]] && N=450      # 20 s, or 90 s if it is meant to take long, then report what there is
 for _ in $(seq $N); do [ -e "$D/code" ] && break; sleep .2; done
 report; exit "$(cat "$D/code" 2>/dev/null || echo 0)"

@@ -17,7 +17,7 @@ order() { for i in $(xprop -root _NET_CLIENT_LIST_STACKING | grep -o '0x[0-9a-f]
 [ "$PART" = show ] || {
 echo "=== no browser"; python3 -W ignore "$V/video-check" | sed -n 2p
 win Opera 0 0 1280 700 25; win Newelle 0 0 640 700 0; win Term 640 0 640 700 0
-echo "=== covered video"; B=$(order); python3 -W ignore "$V/video-check" | sed -n 2p; echo "before: $B"; echo "after:  $(order)"
+echo "=== covered video"; B=$(order); python3 -W ignore "$V/video-check"; echo "before: $B"; echo "after:  $(order)"
 }
 cat > /tmp/vc/s.sh <<'S'
 t() { S=$SECONDS; bash "$V/show" "$@" | tail -2 | paste -sd' '; echo "   took $((SECONDS-S)) s"; }

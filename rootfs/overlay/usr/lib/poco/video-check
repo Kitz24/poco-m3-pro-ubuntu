@@ -68,7 +68,7 @@ if fps < 3:
     if not browser: say('PROBLEM', 'No browser is open, so there is no video to measure.')
     elif playing(): say('PROBLEM', 'Sound is playing but the picture hardly moves (a still picture, paused behind an ad, or loading). Nothing to measure.')
     else: say('PROBLEM', 'The browser is open but no video is running in it (paused, still loading, or another tab).')
-    say('DO THIS', 'Click play in the video and run this again. Or start one with much movement and measure, in one command: /usr/lib/poco/play big buck bunny; sleep 20; /usr/lib/poco/doctor video'); sys.exit(1)
+    say('DO THIS', 'Click play in the video and run this again. Or start one with much movement and measure, in one command: /usr/lib/poco/play big buck bunny; sleep 50; /usr/lib/poco/doctor video'); sys.exit(1)
 tick = os.sysconf('SC_CLK_TCK'); use = {n: 100*(c1[n]-c0.get(n, 0))/tick/T for n in c1}; busy = 100-100*(t1[1]-t0[1])/max(1, t1[0]-t0[0])
 web = sum(v for n, v in use.items() if re.match(r'opera|epiphany|WebKit|chrom|firefox', n)); vnc = use.get('Xtigervnc', 0)
 say('INFO', f'the phone draws {fps:.0f} pictures/s (a film has 24, most videos 25 to 30), longest stop {1000*gaps[-1] if gaps else 0:.0f} ms')
@@ -83,14 +83,17 @@ say('INFO', f'processor {busy:.0f}% busy in total. Browser {web:.0f}%, sending t
 p = ping.communicate()[0]; m = re.search(r'= [\d.]+/([\d.]+)/([\d.]+)', p); avg, worst = (float(m[1]), float(m[2])) if m else (999, 999); say('INFO', f'Wi-Fi delay to the TV {avg:.0f} ms, worst {worst:.0f} ms')
 free = int(re.search(r'MemAvailable:\s+(\d+)', open('/proc/meminfo').read())[1])//1024; say('INFO', f'{free} MB of memory available, {swap:.1f} MB/s come back from the slow swap')
 hot = max([int(open(f).read()) for f in glob.glob('/sys/class/thermal/thermal_zone*/temp') if os.access(f, os.R_OK)] or [0])//1000
+share = sum(moved)/len(spots)/max(1, len(drawn)); say('INFO', f'{100*share:.0f}% of the picture changes each time')      # a film: nearly all of it, a cartoon with a still background: little
+calm = fps < 20 and web < 250      # overloaded by 1080p60: 416 to 433%. The same film at 480p: about 100%, and slow scenes draw only 14 pictures/s without any problem
 print('WHY'); n = 0
 if len(l1) > 1: n += 1; say('PROBLEM', f'{len(l1)} viewers are connected, the phone sends everything to each.'); say('DO THIS', 'Close the VNC app on the other devices.')
 if 'Discovering: yes' in run('timeout', '3', 'bluetoothctl', 'show'): n += 1; say('PROBLEM', 'The phone searches for Bluetooth devices, that disturbs Wi-Fi.'); say('DO THIS', 'Run: /usr/lib/poco/doctor slow')
-if avg > 30: n += 1; say('PROBLEM', f'Wi-Fi is slow or disturbed ({avg:.0f} ms, good is below 10).'); say('DO THIS', 'Move the phone closer to the router. Stop big downloads.')
+if avg > 60: n += 1; say('PROBLEM', f'Wi-Fi is slow or disturbed ({avg:.0f} ms, up to 40 is normal during a video).'); say('DO THIS', 'Move the phone closer to the router. Stop big downloads.')      # sending a video already makes it 20 to 40 ms on 2.4 GHz
 if free < 350 or swap > 8: n += 1; say('PROBLEM', 'Memory is nearly full, the phone keeps shuffling it around.'); say('DO THIS', 'Close browser tabs and apps that are not needed.')
 if hot > 80: n += 1; say('PROBLEM', f'The phone is hot ({hot} °C) and slows down.'); say('DO THIS', 'Let it cool down, take it out of the case.')
-if fps < 20: n += 1; say('PROBLEM', f'The phone itself does not manage the video: only {fps:.0f} pictures/s. It has no video chip support, the processor does everything.'); say('DO THIS', 'In the YouTube player: gear, Quality, 480p (or 360p). YouTube remembers it. More is useless here, the desktop is only 1280x720.')
-if sent is not None and sent < min(fps, 24)*.75:
+if calm: n += 1; say('UNKNOWN', f'Only {fps:.0f} pictures/s, but the phone is not overloaded (browser {web:.0f}%, trouble starts at about 300%). So the video itself moves little right now (a drawing, a slow scene) or is still loading. This does not prove that it is choppy.'); say('DO THIS', 'Run this again during a scene with much movement. Test film: /usr/lib/poco/play big buck bunny; sleep 50; /usr/lib/poco/doctor video')
+elif fps < 20: n += 1; say('PROBLEM', f'The phone itself does not manage the video: only {fps:.0f} pictures/s. It has no video chip support, the processor does everything.'); say('DO THIS', 'In the YouTube player: gear, Quality, 480p (or 360p). YouTube remembers it. More is useless here, the desktop is only 1280x720.')
+if not calm and fps >= 15 and sent is not None and sent < min(fps, 24)*.85:
     n += 1; say('PROBLEM', f'The phone draws {fps:.0f} pictures/s but the TV app takes only {sent:.0f}. Big moving pictures are too much for it, this is the main cause of the choppiness.')
     say('DO THIS', f'Best: the cast button in the YouTube player (the TV then plays the video itself). Or a smaller video instead of full screen, or a smaller desktop: /usr/lib/poco/vnc-size 960x540 (closes all apps, ask first){"" if W > 960 else ". It is already small: restart the TV or its VNC app"}.')
 if not n: say('OK', 'Nothing wrong was found: the pictures reach the TV in time.')
