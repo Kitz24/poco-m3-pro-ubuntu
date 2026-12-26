@@ -1,0 +1,17 @@
+#!/usr/bin/python3
+"""Root: make /usr/local/lib/poco/sunshine from /usr/bin/sunshine. Sunshine ends the whole stream when one message from the TV fails
+its encryption check ("Failed to verify tag"). The copy drops only that message: it is still rejected, the stream goes on.
+Changes one instruction: the call of session::stop after that check in the control stream (src/stream.cpp, IDX_ENCRYPTED)."""
+import hashlib, os, struct, sys
+SRC = os.path.realpath('/usr/bin/sunshine'); DST = '/usr/local/lib/poco/sunshine'
+SHA = '5bc64874b707df8fe4eae9e3c942e9ca368d19fd823b975c0996385b65bbaeb7'; ADDR = 0x2d73c8; STOP = 0x2d13c0; NOP = 0xd503201f
+b = bytearray(open(SRC, 'rb').read())
+if hashlib.sha256(b).hexdigest() != SHA: sys.exit('another Sunshine version: not patched, find the place again (docs/CONTINUE.md)')
+ph, n = struct.unpack_from('<Q', b, 32)[0], struct.unpack_from('<H', b, 56)[0]
+for i in range(n):
+    t, _, off, va, _, size = struct.unpack_from('<IIQQQQ', b, ph+i*56)
+    if t == 1 and va <= ADDR < va+size: at = off+ADDR-va; break
+want = 0x94000000 | ((STOP-ADDR) >> 2 & 0x3ffffff)      # bl session::stop
+if struct.unpack_from('<I', b, at)[0] != want: sys.exit('unexpected code: not patched')
+struct.pack_into('<I', b, at, NOP)
+os.makedirs(os.path.dirname(DST), exist_ok=True); open(DST+'.new', 'wb').write(b); os.chmod(DST+'.new', 0o755); os.replace(DST+'.new', DST); print('patched copy:', DST)

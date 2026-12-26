@@ -7,4 +7,6 @@ for _ in $(seq 60); do xdpyinfo >/dev/null 2>&1 && break; sleep .5; done
 [ -s "$K" ] || { P=$(openssl rand -hex 16); sunshine --creds poco "$P" >/dev/null && echo "poco:$P" > "$K"; }
 # the arrow buttons of the TV remote arrive as a game controller: up/down scroll
 /usr/lib/poco/remote-scroll -v &
-exec sunshine /usr/share/poco/moonlight/sunshine.conf
+# the copy from sunshine-patch does not end the stream because of one bad message
+B=/usr/local/lib/poco/sunshine; [ -x $B ] || B=sunshine
+exec $B /usr/share/poco/moonlight/sunshine.conf

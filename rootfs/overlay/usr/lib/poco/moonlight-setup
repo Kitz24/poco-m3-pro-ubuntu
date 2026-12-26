@@ -8,3 +8,4 @@ echo "$H  $D" | sha256sum -c --quiet
 ln -sf /dev/null /etc/udev/rules.d/60-sunshine.rules
 chmod 644 "$D"; DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends "$D"
 setcap -r "$(readlink -f /usr/bin/sunshine)" 2>/dev/null || true      # admin rights are only needed to film the phone's own screen
+/usr/lib/poco/sunshine-patch || true

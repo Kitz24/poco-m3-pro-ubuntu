@@ -1,33 +1,109 @@
 #!/usr/bin/python3
 """TV desktop: keep the on-screen keyboard (Onboard) ready. It comes up by itself in text fields and leaves when another thing gets the focus.
-Onboard does that itself, except when a window is closed or changed: then nobody tells it that the field is gone. This does."""
-import re, subprocess, sys, time, gi
-gi.require_version('Atspi', '2.0'); from gi.repository import Atspi, Gio, GLib
-R = Atspi.Role; TEXT = (R.TERMINAL, R.PASSWORD_TEXT, R.ENTRY, R.TEXT, R.PARAGRAPH, R.DOCUMENT_TEXT, R.SPIN_BUTTON, R.COMBO_BOX, R.EDITBAR)
-last = 0.0; timer = None; win = None
-bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+Onboard does that itself, except when a window is closed or changed: then nobody tells it that the field is gone. This does.
+Also shows the text being typed in a bar on top of the keyboard. Without that bar: touch ~/.config/poco-no-typing-bar   Test: -v prints it"""
+import os, re, subprocess, sys, time
+os.environ['NO_AT_BRIDGE'] = '1'      # our own bar must not report itself as a text field
+import gi; gi.require_version('Atspi', '2.0'); gi.require_version('Gdk', '3.0'); gi.require_version('Gtk', '3.0'); from gi.repository import Atspi, Gdk, Gio, GLib, Gtk, Pango
+R = Atspi.Role; BAR = 58; say = '-v' in sys.argv; NOBAR = os.path.expanduser('~/.config/poco-no-typing-bar')
+last = 0.0; timer = None; win = None; field = None; up = False; poll = None; shown = None; bad = 0
+bus = Gio.bus_get_sync(Gio.BusType.SESSION); Atspi.set_timeout(400, 2000)
 def onboard(iface, method, *a):
     try: return bus.call_sync('org.onboard.Onboard', '/org/onboard/Onboard/Keyboard', iface, method, GLib.Variant(*a) if a else None, None, Gio.DBusCallFlags.NO_AUTO_START, 2000, None).unpack()
     except GLib.Error: return (False,)
 def focused(e):
-    global last
+    global last, field, bad
     try:
-        if e.detail1 and (e.source.get_state_set().contains(Atspi.StateType.EDITABLE) or e.source.get_role() == R.TERMINAL): last = time.monotonic()
+        if not e.detail1: return
+        if e.source.get_state_set().contains(Atspi.StateType.EDITABLE) or e.source.get_role() == R.TERMINAL: last = time.monotonic(); field = e.source; bad = 0
+        else:
+            field = None
+        say and print('focus:', e.source.get_role_name(), field is not None, flush=True); draw()
     except GLib.Error: pass
+def alive():      # is the field still in use, in the window that is in front?
+    try:
+        if field is None or not field.get_state_set().contains(Atspi.StateType.FOCUSED): return False
+        p = field
+        while p is not None and p.get_role() not in (R.FRAME, R.WINDOW, R.DIALOG): p = p.get_parent()
+        return p is not None and p.get_state_set().contains(Atspi.StateType.ACTIVE)
+    except GLib.Error: return False
 def check(since):
-    global timer
+    global timer, field
     timer = None
-    if last < since and onboard('org.freedesktop.DBus.Properties', 'Get', '(ss)', ('org.onboard.Onboard.Keyboard', 'Visible'))[0]: onboard('org.onboard.Onboard.Keyboard', 'Hide')
+    ok = last >= since or alive(); say and print('window changed, field in use:', ok, flush=True)
+    if not ok:
+        field = None; draw()
+        if onboard('org.freedesktop.DBus.Properties', 'Get', '(ss)', ('org.onboard.Onboard.Keyboard', 'Visible'))[0]: onboard('org.onboard.Onboard.Keyboard', 'Hide')
     return False
 def window(ch, cond):
     global timer, win
-    if cond & GLib.IO_HUP: loop.quit(); return False
+    if cond & GLib.IO_HUP: Gtk.main_quit(); return False
     m = re.search(r'0x[0-9a-f]+', ch.readline()); w = m and m[0]
     if w != win:
         win = w
         if timer: GLib.source_remove(timer)
         timer = GLib.timeout_add(900, check, time.monotonic()-.5)
     return True
+
+# --- the bar with the typed text
+bar = Gtk.Window(type=Gtk.WindowType.POPUP); lab = Gtk.Label(xalign=0, single_line_mode=True, ellipsize=Pango.EllipsizeMode.NONE); bar.add(lab)
+css = Gtk.CssProvider(); css.load_from_data(b'window{background:#f4f6fa;border-top:3px solid #2873f0} label{color:#15181e;font:26px "Inter Variable",sans-serif;padding:0 18px}')
+[x.get_style_context().add_provider(css, 900) for x in (bar, lab)]
+def height():
+    try: return Gio.Settings.new('org.onboard.window.landscape').get_int('dock-height')
+    except Exception: return 250
+def text():      # (before the cursor, after it) of the line being typed, or None
+    f = field
+    if f is None: return None
+    n = Atspi.Text.get_character_count(f); c = Atspi.Text.get_caret_offset(f)
+    if n < 1: n = len(Atspi.Text.get_text(f, 0, -1) or '')      # GTK4 sometimes says 0 although there is text
+    if c < 0 or c > n: c = n
+    if f.get_role() == R.PASSWORD_TEXT: return '\u2022'*c, '\u2022'*(n-c)
+    a = max(0, c-300); t = Atspi.Text.get_text(f, a, min(n, c+80)) if n else ''
+    return t[:c-a].split('\n')[-1].replace('\ufffc', ''), t[c-a:].split('\n')[0].replace('\ufffc', '')
+def draw():
+    global shown, bad, field
+    t = None
+    if up and field is not None and not os.path.exists(NOBAR):
+        try: t = text(); bad = 0
+        except GLib.Error:      # the app is busy, or the field is gone
+            bad += 1
+            if bad < 4: return
+            field = None
+    if t == shown: return
+    shown = t; say and print('bar:', t, flush=True)
+    if t is None: bar.hide(); return
+    s = Gdk.Screen.get_default(); w = s.get_width(); e = GLib.markup_escape_text; b, a = t
+    def put(b, a): lab.set_markup(e(b)+'<span foreground="#2873f0" weight="bold">\u2502</span>'+e(a) if b or a else '<span foreground="#2873f0" weight="bold">\u2502</span><span foreground="#8a909c">What you type shows here</span>')
+    put(b, a)
+    if lab.get_layout().get_pixel_size()[0] > w-50:      # too long: keep the part around the cursor
+        a = a[:12]; lo, hi = 0, len(b)
+        while lo < hi:
+            m = (lo+hi)//2; put('\u2026'+b[m:], a)
+            if lab.get_layout().get_pixel_size()[0] > w-50: lo = m+1
+            else: hi = m
+        put('\u2026'+b[lo:], a)
+    lab.set_size_request(w, BAR-3); bar.resize(w, BAR); bar.move(0, s.get_height()-height()-BAR)
+    if not bar.get_visible(): bar.show_all()
+def tick():
+    global poll
+    draw()
+    if up: return True
+    poll = None; return False
+def visible(v):
+    global up, poll
+    up = v; say and print('keyboard:', v, flush=True); draw()
+    if up and not poll: poll = GLib.timeout_add(250, tick)
+def changed(_c, _s, _p, _i, _m, a): v = a.unpack()[1].get('Visible'); v is not None and visible(v)
+bus.signal_subscribe(None, 'org.freedesktop.DBus.Properties', 'PropertiesChanged', '/org/onboard/Onboard/Keyboard', None, 0, changed)
+
 kb = subprocess.Popen(['onboard']); l = Atspi.EventListener.new(focused); l.register('object:state-changed:focused')
+def typed(e):      # GTK4 does not report a field that had the focus from the start: take it from the first letter
+    global field
+    try:
+        if up and field is None and e.source.get_state_set().contains(Atspi.StateType.EDITABLE): field = e.source
+    except GLib.Error: return
+    if up: GLib.idle_add(lambda: draw() and False)
+t = Atspi.EventListener.new(typed); [t.register(x) for x in ('object:text-changed', 'object:text-caret-moved')]
 x = subprocess.Popen(['xprop', '-root', '-spy', '_NET_ACTIVE_WINDOW'], stdout=subprocess.PIPE, text=True, bufsize=1)
-loop = GLib.MainLoop(); GLib.io_add_watch(x.stdout, GLib.IO_IN | GLib.IO_HUP, window); loop.run(); kb.terminate()
+GLib.io_add_watch(x.stdout, GLib.IO_IN | GLib.IO_HUP, window); Gtk.main(); kb.terminate()

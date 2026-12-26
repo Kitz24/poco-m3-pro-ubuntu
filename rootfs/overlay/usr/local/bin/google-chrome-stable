@@ -1,0 +1,3 @@
+#!/bin/sh
+# form-controls: reports text fields, so the on-screen keyboard of the TV desktop comes up by itself. basic: no question for a keyring password
+exec /usr/bin/google-chrome-stable --force-renderer-accessibility=form-controls --password-store=basic --no-first-run --no-default-browser-check "$@"

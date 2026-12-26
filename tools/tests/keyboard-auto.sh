@@ -21,9 +21,9 @@ vis() { gdbus call --session --dest org.onboard.Onboard --object-path /org/onboa
 echo "at the start: keyboard visible = $(vis)"
 W() { for _ in $(seq 40); do wmctrl -l | grep -q "$1" && break; sleep .5; done; sleep ${2:-2}; }
 if [ -z "$SHORT" ]; then
-opera --no-first-run --user-data-dir=$HOME/o --window-position=0,0 --window-size=1280,720 "$@" "file://$HOME/p.html" & O=$!; W "Test - Opera" 5
+${BROWSER_CMD:-opera} --no-first-run --user-data-dir=$HOME/o --window-position=0,0 --window-size=1280,720 "$@" "file://$HOME/p.html" & O=$!; W "Test - ${BROWSER_NAME:-Opera}" 5
 python3 c.py 900 420; sleep 1.5; echo "Opera, click beside the field: $(vis)"
-for y in 330 360 390; do python3 c.py 300 $y; sleep 1.5; [ "$(vis)" = true ] && break; done; echo "Opera, click into the field (y=$y): $(vis)"
+for y in 330 360 390 300; do python3 c.py 300 $y; sleep 1.5; [ "$(vis)" = true ] && break; done; echo "Opera, click into the field (y=$y): $(vis)"
 import -window root o.png 2>/dev/null || python3 -W ignore -c "
 import gi; gi.require_version('Gdk','3.0'); from gi.repository import Gdk; w=Gdk.get_default_root_window(); Gdk.pixbuf_get_from_window(w,0,0,1280,720).savev('$HOME/o.png','png',[],[])"
 python3 c.py 900 200; sleep 2; echo "Opera, click beside it again: $(vis)"; python3 c.py 500 64; sleep 1.5; echo "Opera, address bar: $(vis)"; python3 c.py 900 200; sleep 2; echo "Opera, page again: $(vis)"; kill $O; sleep 1.5
