@@ -1,5 +1,6 @@
 """Voice Mode for the POCO: a second chance. Newelle 1.6 ends the session after "I didn't catch that" and leaves a dead bubble.
 Here it listens again by itself (3 times in a row at most), and after any other error or a long silence a click on the bubble starts it again.
+Second: one terminal instead of two for commands with sudo, see the end.
 Copied into Newelle's extensions folder by /usr/lib/poco/assistant. If a new Newelle changes its insides, this switches itself off."""
 from gi.repository import Gdk, GLib, Gtk
 from .extensions import NewelleExtension
@@ -56,3 +57,12 @@ try:
         W._poco_misses = 0; W._show_error, W._set_state, W._build_ui = show_error, set_state, build_ui
 except Exception as e:
     print("poco_voice: not active,", e)
+
+# Newelle opens a terminal of its own for every command with "sudo". /usr/lib/poco/show already has a window where the user types the password.
+try:
+    from .ui.widgets.copybox import CopyBox
+    if not hasattr(CopyBox, "_poco_needs_terminal"):
+        CopyBox._poco_needs_terminal = CopyBox._needs_terminal
+        CopyBox._needs_terminal = lambda self, command: not command.strip().startswith("/usr/lib/poco/show ") and CopyBox._poco_needs_terminal(self, command)
+except Exception as e:
+    print("poco_voice: second terminal stays,", e)
