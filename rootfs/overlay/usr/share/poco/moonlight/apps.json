@@ -1,0 +1,2 @@
+{ "env": {}, "apps": [ { "name": "TV desktop", "image-path": "desktop.png",
+  "prep-cmd": [ { "do": "touch /run/user/1000/poco-moonlight", "undo": "rm -f /run/user/1000/poco-moonlight" } ] } ] }

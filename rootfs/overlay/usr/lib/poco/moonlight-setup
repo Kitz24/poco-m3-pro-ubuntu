@@ -1,0 +1,10 @@
+#!/bin/bash
+# Install Sunshine, the sender for the Moonlight app on the TV. Run as root, once. usage: moonlight-setup [sunshine.deb]
+set -e; V=2026.914.233613; H=174fa9123362c93eac164554a0651ecab17d64d9525fccd9974964fceec553af; D=${1:-}
+if [ -z "$D" ]; then D=$(mktemp -d)/sunshine.deb; curl -fsSL -o "$D" "https://github.com/SunshineStream/Sunshine/releases/download/v$V/sunshine_$V-1%2Bubuntu26.04_arm64.deb"; fi
+echo "$H  $D" | sha256sum -c --quiet
+# Its rule would let Sunshine create a mouse and keyboard for the whole phone: they would move Phosh, not the TV desktop.
+# Without that right it sends them straight to the X display it shows (XTest), which is what we want.
+ln -sf /dev/null /etc/udev/rules.d/60-sunshine.rules
+chmod 644 "$D"; DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends "$D"
+setcap -r "$(readlink -f /usr/bin/sunshine)" 2>/dev/null || true      # admin rights are only needed to film the phone's own screen

@@ -12,6 +12,7 @@ You are the assistant on this computer. This file is read before every answer. T
 | Part | What it is |
 |---|---|
 | TV desktop | user service `poco-vnc-desktop`: Xtigervnc on display `:5`, port 5900, with XFCE (`xfce4-panel`, `xfdesktop`, `xfwm4`, `thunar`) |
+| Moonlight | the same TV desktop as real video, 30 pictures/s, with sound: user service `poco-moonlight` (Sunshine). The app **Moonlight** on the TV shows it. New TV: it shows a PIN, run `/usr/lib/poco/moonlight-pair` (asks for it) or `/usr/lib/poco/moonlight-pair PIN` |
 | Login of the TV desktop | no password since 2026-12-26, the user wanted it. Back on: `/usr/lib/poco/vnc-password on` (restarts the TV desktop and closes its apps: ask first) |
 | Phone's own screen | Phosh, seen over VNC on port 5901 |
 | Desktop size | `/usr/lib/poco/vnc-size 1280x720` (restarts the TV desktop and closes its apps: ask first) |

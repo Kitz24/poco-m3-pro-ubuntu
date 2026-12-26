@@ -1,0 +1,8 @@
+#!/bin/bash
+# The TV desktop (display :5) as real video for the Moonlight app: Sunshine films it, mouse and keyboard come back through XTest.
+export DISPLAY=:5 XAUTHORITY="$XDG_RUNTIME_DIR/poco-vnc.xauth"; unset WAYLAND_DISPLAY
+C="${XDG_CONFIG_HOME:-$HOME/.config}/sunshine"; K="$C/poco-login"; umask 077; mkdir -p "$C"; rm -f "$XDG_RUNTIME_DIR/poco-moonlight"
+for _ in $(seq 60); do xdpyinfo >/dev/null 2>&1 && break; sleep .5; done
+# a login for its settings page (only reachable from the phone itself), used by moonlight-pair
+[ -s "$K" ] || { P=$(openssl rand -hex 16); sunshine --creds poco "$P" >/dev/null && echo "poco:$P" > "$K"; }
+exec sunshine /usr/share/poco/moonlight/sunshine.conf

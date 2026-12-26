@@ -1,0 +1,12 @@
+[Unit]
+Description=TV desktop as video for the Moonlight app
+After=poco-vnc-desktop.service pipewire-pulse.service
+PartOf=poco-vnc-desktop.service
+[Service]
+ExecStart=/usr/lib/poco/moonlight-server
+ExecStopPost=/bin/rm -f %t/poco-moonlight
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=poco-vnc-desktop.service

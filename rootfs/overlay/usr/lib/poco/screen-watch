@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Two small jobs the drivers do not do by themselves:
 - backlight off while the display is off
-- processor at high speed while a VNC viewer is connected (ports 5900 and 5901), and from the moment of a touch until 2 s after the last one. Every frame is copied to the
+- processor at high speed while a VNC viewer (ports 5900 and 5901) or Moonlight is connected, and from the moment of a touch until 2 s after the last one. Every frame is copied to the
   screen by the processor: 6 ms at 2.0 GHz, 12 ms or more at the lower speeds it otherwise starts from."""
 import glob, os, select, signal, sys, time
 POL = '/sys/devices/system/cpu/cpufreq/policy%d/'
@@ -36,6 +36,7 @@ def drain(fds):
         except OSError: os.close(f); fds.remove(f)      # device went away
     return n
 def viewer():
+    if glob.glob('/run/user/*/poco-moonlight'): return True      # the TV watches through Moonlight
     for p in ('/proc/net/tcp', '/proc/net/tcp6'):
         for l in open(p):
             c = l.split()

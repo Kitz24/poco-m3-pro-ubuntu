@@ -1,0 +1,35 @@
+#!/usr/bin/python3
+"""Connect a TV: the Moonlight app shows a 4-digit PIN, enter it here. usage: moonlight-pair [PIN]   (without PIN: asks in a window)"""
+import base64, json, os, ssl, subprocess, sys, urllib.request, urllib.error
+C = os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.expanduser('~/.config'), 'sunshine', 'poco-login')
+x = ssl.create_default_context(); x.check_hostname = False; x.verify_mode = ssl.CERT_NONE      # its own certificate, on this phone only
+def call(path, data=None, head={}):
+    r = urllib.request.Request('https://localhost:47990/api/' + path, data and json.dumps(data).encode(), {'Authorization': 'Basic ' + base64.b64encode(open(C).read().strip().encode()).decode(), 'Content-Type': 'application/json', **head})
+    return json.loads(urllib.request.urlopen(r, timeout=10, context=x).read() or '{}')
+def window(text, ask=False, bad=False):      # returns what was typed
+    import gi; gi.require_version('Gtk', '3.0'); from gi.repository import Gtk
+    d = Gtk.MessageDialog(message_type=Gtk.MessageType.ERROR if bad else Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.OK_CANCEL if ask else Gtk.ButtonsType.OK, text=text, title='Connect TV')
+    d.set_position(Gtk.WindowPosition.CENTER); d.set_keep_above(True); d.set_default_response(Gtk.ResponseType.OK); e = Gtk.Entry(max_length=4, activates_default=True, input_purpose=Gtk.InputPurpose.DIGITS)
+    if ask: d.get_message_area().add(e); e.show(); e.grab_focus()
+    r = d.run(); t = e.get_text(); d.destroy()
+    while Gtk.events_pending(): Gtk.main_iteration()
+    return t if r == Gtk.ResponseType.OK else ''
+def tell(t, bad=False):
+    print(t)
+    if gui: window(t, bad=bad)
+    sys.exit(bad)
+gui = len(sys.argv) < 2
+pin = window('Open Moonlight on the TV and choose this phone.\nEnter the 4 digits it shows:', ask=True) if gui else sys.argv[1]
+if gui and not pin: sys.exit(0)
+if not (len(pin) == 4 and pin.isdigit()): tell('The PIN has 4 digits.', True)
+try:
+    h = {}
+    try: h = {'X-CSRF-Token': call('csrf-token').get('csrf_token', '')}
+    except urllib.error.HTTPError: pass
+    w = call('pin').get('pairings') or []
+    if not w: tell('No TV is waiting. Open Moonlight on the TV, choose this phone, and enter the PIN while it is shown.', True)
+    r = call('pin', {'pairing_id': w[-1]['id'], 'pin': pin, 'name': 'TV ' + w[-1].get('address', '').replace('::ffff:', '')}, h)
+except urllib.error.HTTPError as e: r = {}; print(e.code, e.read()[:300].decode(errors='replace'), file=sys.stderr)
+except (OSError, ValueError) as e: tell(f'The sender does not answer ({e}). Restart it: systemctl --user restart poco-moonlight', True)
+if r.get('status') in (True, 'true'): tell('Connected. Now choose "TV desktop" in Moonlight.')
+tell('That did not work. Choose the phone in Moonlight again, it shows a new PIN.', True)
