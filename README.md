@@ -21,7 +21,7 @@ no chroot, no container. Installed on the phone on 2026-12-25.
 | Wi-Fi | works | reconnects after a restart; only tried on 2.4 GHz |
 | Bluetooth | finds devices | audio not tested |
 | Speaker | works | own driver, AW87559; plays from Ubuntu |
-| Battery level and charging | works | 500 mA on a computer port; fast charging not tested |
+| Battery level and charging | works | input 1 A from a charger, 0.5 A from a computer; the battery itself charges with 0.5 A, on purpose |
 | Clock, restart | works | power-off is written but **not tested** |
 | Buttons, rotation sensor | works | upright confirmed in Phosh, other sides not yet |
 | On-screen keyboard | works | typed the login password with it |
@@ -35,7 +35,7 @@ no chroot, no container. Installed on the phone on 2026-12-25.
 
 | I want to | Go to |
 |---|---|
-| continue the work | [docs/CONTINUE.md](docs/CONTINUE.md) |
+| continue the work | [docs/CONTINUE.md](docs/CONTINUE.md), and [docs/PHONE-STATE.md](docs/PHONE-STATE.md) for what is only on the phone |
 | install, update, get in, or go back to Android | [docs/INSTALL.md](docs/INSTALL.md) |
 | rebuild everything from source | [docs/BUILD.md](docs/BUILD.md) |
 | understand how it boots and fits together | [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md) |

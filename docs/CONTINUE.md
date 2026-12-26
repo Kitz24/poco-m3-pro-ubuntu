@@ -1,13 +1,18 @@
 # Continue the work
 
 State on 2026-12-25: Ubuntu is installed and usable. Image 4 (`test4-flash.img`, sha256 `bdf8a742...`) is in `boot_a`.
+What is on the phone but not in the image build: [PHONE-STATE.md](PHONE-STATE.md).
 The approved scope is in [REQUIREMENTS.md](../REQUIREMENTS.md); the detailed diary is [NOTES.md](../NOTES.md).
 
 ## Working rules
 1. Never write the partitions listed in [HARDWARE.md](HARDWARE.md).
 2. Tell the owner before every flash of `boot_a` and before erasing anything.
 3. Test a new kernel in the emulator first, then watch the phone past **35 seconds** with the power driver loaded.
-4. Run `python3 tools/check-private.py` before every commit.
+4. Run `python3 tools/check-private.py` before every commit (`tools/poco commit` does it).
+5. Never read `/sys/kernel/debug` (`clk_summary`, `gpio`, `pinctrl`) on the running phone: the charging chip stopped answering until a restart.
+6. Never stop or restart `poco-vnc-desktop` without asking: it is the TV desktop itself and closes every program there.
+7. The battery's own charging current stays at 0.5 A until Linux can read the battery temperature.
+8. Changed something on the phone by hand? Add it to [PHONE-STATE.md](PHONE-STATE.md).
 
 ## Next: check in Ubuntu
 - [x] Wi-Fi reconnects after a restart; SSH; Docker with a web server and limits; a snap; speaker
@@ -40,6 +45,8 @@ It also needs Xiaomi-specific modem files, call audio and SIM setup. Never write
 ## Tools
 | Tool | Use |
 |---|---|
+| **`tools/poco`** | the normal way to work since 2026-12-26: root, user and TV desktop commands, compare and install files, screenshot, chats, commit, push. Without arguments it prints its list |
+| `tools/newelle-chats.py` | what the TV assistant was asked and did (`tools/poco chats 3`) |
 | `build/ucmd.py 'cmd' [secs]` | root command on installed Ubuntu over USB; password in `$POCO_PIN` |
 | `build/pssh 'cmd'`, `build/shot-wifi.sh out.png` | the same over Wi-Fi |
 | `build/make-gpu-overlay.sh out.ko` | rebuild only the graphics speeds and voltages, no flash |

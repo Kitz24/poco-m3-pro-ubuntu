@@ -44,7 +44,8 @@ These copy commands were not run on the phone in this form: the installed system
 
 ## 5. Get in from a computer
 - **USB cable:** `POCO_PIN=yourpassword python3 build/ucmd.py 'command'` runs a command as root. `build/shot.sh out.png` takes a screenshot.
-- **SSH over Wi-Fi:** `ssh krishna@ADDRESS`. Only keys are accepted: put your public key in `/home/krishna/.ssh/authorized_keys`. The release image contains no key.
+- **SSH over Wi-Fi:** `ssh krishna@ADDRESS`. Since 2026-12-26 a key or the password works, from anywhere (the owner's wish). The release image `v0.1` is older and accepts only keys (`/home/krishna/.ssh/authorized_keys`).
+- **All daily work from the laptop:** `tools/poco` (run it without arguments for the list).
 - If `/dev/ttyACM0` says permission denied: `sudo setfacl -m u:$USER:rw /dev/ttyACM0`.
 
 ## Update
