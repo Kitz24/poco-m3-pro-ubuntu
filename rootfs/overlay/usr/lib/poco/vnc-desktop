@@ -1,5 +1,6 @@
 #!/bin/bash
 # A separate landscape XFCE desktop for a TV or computer, over VNC on port 5900. Encrypted logins only.
+# X509Vnc = with certificate: newer viewers refuse the kind without one (TLSVnc: "Insufficient credentials"), older ones know only that.
 C="${XDG_CONFIG_HOME:-$HOME/.config}"; D=:5; N=${D#:}
 X="$C/xfce4/xfconf/xfce-perchannel-xml"; mkdir -p "$X"
 for f in /usr/share/poco/xfce/*.xml; do [ -e "$X/${f##*/}" ] || cp "$f" "$X/"; done      # first start only
@@ -8,7 +9,7 @@ xauth -q -f "$XAUTHORITY" add "$D" . "$(openssl rand -hex 16)" 2>/dev/null
 SIZE=$(cat "$C/poco-vnc-size" 2>/dev/null); [[ "$SIZE" =~ ^[0-9]{3,4}x[0-9]{3,4}$ ]] || SIZE=1280x720      # set by vnc-size
 # One viewer at a time, a new one replaces the old: TV apps leave old sessions open and then draw everything several times.
 Xtigervnc $D -geometry "${POCO_VNC_SIZE:-$SIZE}" -depth 24 -dpi 96 -auth "$XAUTHORITY" -nolisten tcp -rfbport 5900 -localhost=0 \
-  -SecurityTypes RA2,RA2_256,TLSVnc -PasswordFile "$C/wayvnc/passwd" -RSAKey "$C/wayvnc/rsa_key.pem" \
+  -SecurityTypes RA2,RA2_256,X509Vnc,TLSVnc -X509Cert "$C/wayvnc/tls_cert.pem" -X509Key "$C/wayvnc/tls_key.pem" -PasswordFile "$C/wayvnc/passwd" -RSAKey "$C/wayvnc/rsa_key.pem" \
   -AlwaysShared=0 -NeverShared=1 -DisconnectClients=1 -FrameRate 60 -desktop "$(hostname)" & XP=$!
 trap 'kill $XP 2>/dev/null' EXIT
 for _ in $(seq 50); do [ -S /tmp/.X11-unix/X$N ] && break; kill -0 $XP || exit 1; sleep .1; done
