@@ -13,6 +13,7 @@ You are the assistant on this computer. This file is read before every answer. T
 |---|---|
 | TV desktop | user service `poco-vnc-desktop`: Xtigervnc on display `:5`, port 5900, with XFCE (`xfce4-panel`, `xfdesktop`, `xfwm4`, `thunar`) |
 | Moonlight | the same TV desktop as real video, 30 pictures/s, with sound: user service `poco-moonlight` (Sunshine). The app **Moonlight** on the TV shows it. New TV: it shows a PIN, run `/usr/lib/poco/moonlight-pair` (asks for it) or `/usr/lib/poco/moonlight-pair PIN` |
+| On-screen keyboard | Onboard, comes up by itself in text fields and hides again: `/usr/lib/poco/keyboard-auto`. By hand: `/usr/lib/poco/keyboard`. Automatic off/on: `gsettings set org.onboard.auto-show enabled false` / `true` |
 | VNC from outside | closed since 2026-12-26, the user watches with Moonlight. Never stop `poco-vnc-desktop`: it is the TV desktop itself. VNC back on: `/usr/lib/poco/vnc-access on`, then restart the phone |
 | Login of the TV desktop | no password since 2026-12-26, the user wanted it. Back on: `/usr/lib/poco/vnc-password on` (restarts the TV desktop and closes its apps: ask first) |
 | Phone's own screen | Phosh, seen over VNC on port 5901 |

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Opera reports text fields only with this option, the on-screen keyboard of the TV desktop needs it to come up by itself
+exec /usr/bin/opera --force-renderer-accessibility=form-controls "$@"

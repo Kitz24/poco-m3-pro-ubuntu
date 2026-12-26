@@ -91,6 +91,7 @@ rename
 alsa-utils
 onboard
 onboard-data
+gir1.2-atspi-2.0
 orchis-gtk-theme
 papirus-icon-theme
 fonts-noto-core

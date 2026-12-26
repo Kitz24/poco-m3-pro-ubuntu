@@ -1,6 +1,7 @@
 #!/bin/sh
-# Show or hide the on-screen keyboard on the VNC desktop. Not running yet: start it, it shows itself.
-if gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.NameHasOwner org.onboard.Onboard | grep -q true; then
-  exec gdbus call --session --dest org.onboard.Onboard --object-path /org/onboard/Onboard/Keyboard --method org.onboard.Onboard.Keyboard.ToggleVisible >/dev/null
-fi
-exec onboard
+# Show or hide the on-screen keyboard on the TV desktop. Normally it is running (keyboard-auto) and hidden.
+K="gdbus call --session --dest org.onboard.Onboard --object-path /org/onboard/Onboard/Keyboard --method org.onboard.Onboard.Keyboard"
+up() { gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.NameHasOwner org.onboard.Onboard | grep -q true; }
+up && exec $K.ToggleVisible >/dev/null
+setsid -f /usr/lib/poco/keyboard-auto >/dev/null 2>&1
+for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do up && sleep 1 && exec $K.Show >/dev/null; sleep .5; done

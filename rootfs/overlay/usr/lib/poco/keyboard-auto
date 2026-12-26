@@ -1,0 +1,33 @@
+#!/usr/bin/python3
+"""TV desktop: keep the on-screen keyboard (Onboard) ready. It comes up by itself in text fields and leaves when another thing gets the focus.
+Onboard does that itself, except when a window is closed or changed: then nobody tells it that the field is gone. This does."""
+import re, subprocess, sys, time, gi
+gi.require_version('Atspi', '2.0'); from gi.repository import Atspi, Gio, GLib
+R = Atspi.Role; TEXT = (R.TERMINAL, R.PASSWORD_TEXT, R.ENTRY, R.TEXT, R.PARAGRAPH, R.DOCUMENT_TEXT, R.SPIN_BUTTON, R.COMBO_BOX, R.EDITBAR)
+last = 0.0; timer = None; win = None
+bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+def onboard(iface, method, *a):
+    try: return bus.call_sync('org.onboard.Onboard', '/org/onboard/Onboard/Keyboard', iface, method, GLib.Variant(*a) if a else None, None, Gio.DBusCallFlags.NO_AUTO_START, 2000, None).unpack()
+    except GLib.Error: return (False,)
+def focused(e):
+    global last
+    try:
+        if e.detail1 and (e.source.get_state_set().contains(Atspi.StateType.EDITABLE) or e.source.get_role() == R.TERMINAL): last = time.monotonic()
+    except GLib.Error: pass
+def check(since):
+    global timer
+    timer = None
+    if last < since and onboard('org.freedesktop.DBus.Properties', 'Get', '(ss)', ('org.onboard.Onboard.Keyboard', 'Visible'))[0]: onboard('org.onboard.Onboard.Keyboard', 'Hide')
+    return False
+def window(ch, cond):
+    global timer, win
+    if cond & GLib.IO_HUP: loop.quit(); return False
+    m = re.search(r'0x[0-9a-f]+', ch.readline()); w = m and m[0]
+    if w != win:
+        win = w
+        if timer: GLib.source_remove(timer)
+        timer = GLib.timeout_add(900, check, time.monotonic()-.5)
+    return True
+kb = subprocess.Popen(['onboard']); l = Atspi.EventListener.new(focused); l.register('object:state-changed:focused')
+x = subprocess.Popen(['xprop', '-root', '-spy', '_NET_ACTIVE_WINDOW'], stdout=subprocess.PIPE, text=True, bufsize=1)
+loop = GLib.MainLoop(); GLib.io_add_watch(x.stdout, GLib.IO_IN | GLib.IO_HUP, window); loop.run(); kb.terminate()
