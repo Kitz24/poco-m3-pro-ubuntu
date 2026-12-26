@@ -91,6 +91,7 @@ P
 fi
 # guides the assistant loads when it needs them; its own folder is the only one it sees
 D="$HOME/.var/app/$A/config/skills"; mkdir -p "$D" && cp -r /usr/share/poco/skills/. "$D/"
+D="$HOME/.var/app/$A/config/extensions"; mkdir -p "$D" && cp /usr/share/poco/newelle/*.py "$D/"      # Voice Mode: "say it again" instead of a dead end
 # on the TV desktop: without this Flatpak finds the phone's own screen and opens the window there
 [ "$XDG_CURRENT_DESKTOP" = XFCE ] && R=(--env=ADW_DEBUG_COLOR_SCHEME=prefer-dark --nosocket=wayland --nosocket=fallback-x11 --socket=x11) || R=()
 left() {      # chat on the left half, the right half stays free for the visible terminal. Squeezing it later would lose the typing cursor.
