@@ -9,7 +9,7 @@ Run every command below in the visible terminal: `/usr/lib/poco/show 'COMMAND'`.
 ## A program does not work
 1. `/usr/lib/poco/windows check NAME` (or a full path in quotes). It starts the program, waits for its window and explains missing files, .NET problems, crashes, wrong file types. It takes up to 40 seconds.
 2. Read the lines `PROBLEM` and `DO THIS`. Do what `DO THIS` says, or tell the user if they must click something. Lines under `messages` are mostly harmless when the window opened: do not present them as errors.
-3. Check again with step 1. Never say it works before the check says `its window opened`.
+3. Check again with step 1. The last line `RESULT` is the truth: tell the user exactly that, never something better.
 4. Still broken after two different tries: say so plainly and offer a Linux program for the same job (table below). Do not keep trying random settings.
 
 Not possible here, say it at once: games with anti-cheat, programs with their own driver, USB dongles, Microsoft Store apps, 16-bit programs, current Microsoft Office and Adobe programs (too big for 4 GB memory).

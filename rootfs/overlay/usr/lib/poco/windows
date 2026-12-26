@@ -21,7 +21,10 @@ status)
 check)
   f="$2"; [ -n "$f" ] || { echo "usage: windows check FILE_OR_NAME"; exit 2; }
   f="${f/#\~/$HOME}"      # also inside quotes
-  [ -e "$f" ] || f=$( { programs; find "$HOME/Downloads" "$HOME/Desktop" -maxdepth 2 \( -iname "*.exe" -o -iname "*.msi" \) 2>/dev/null; } | grep -iF -- "$(basename -- "$f")" | head -1)
+  if ! [ -e "$f" ]; then      # a name: the program called exactly so, then one with it in its name, then one in a folder of that name
+    n=$(basename -- "$f"); n="${n%.[eE][xX][eE]}"; all=$(programs; find "$HOME/Downloads" "$HOME/Desktop" -maxdepth 2 \( -iname "*.exe" -o -iname "*.msi" \) 2>/dev/null)
+    f=$(awk -v n="${n,,}" '{l=tolower($0); b=l; sub(/.*\//, "", b); r=(b==n".exe")?1:index(b,n)?2:index(l,n)?3:0; if(r) print r "\t" $0}' <<<"$all" | sort -s -n -k1,1 | head -1 | cut -f2-)
+  fi
   [ -e "$f" ] || { bad "Nothing found for '$2'"; info "installed: $(programs | xargs -d '\n' -n1 basename 2>/dev/null | paste -sd, )"; exit 1; }
   f=$(realpath -- "$f"); echo "CHECKING $f"
   K=$(python3 -I - "$f" <<'P'
@@ -48,9 +51,10 @@ P
   t0=$(date +%s%N); WINEDEBUG=fixme-all setsid wine "$@" > "$L" 2>&1 < /dev/null & p=$!; w=; n=0
   while [ $n -lt 60 ]; do sleep .5; n=$((n+1)); w=$(comm -13 <(echo "$before") <(wins) | head -1); [ -n "$w" ] && break; kill -0 $p 2>/dev/null || break; done
   s=$(( ($(date +%s%N) - t0) / 1000000000 )); sleep 2
-  if [ -n "$w" ]; then ok "its window opened after $s seconds: $(wmctrl -l | grep "^$w" | cut -d' ' -f5-)"
-  elif kill -0 $p 2>/dev/null; then bad "no window after $s seconds, but it is still running (slow start, or it works without a window)"
-  else wait $p; r=$?; if [[ "$K" == *console* ]] && [ $r = 0 ]; then ok "a program without a window, it ended normally"; else bad "it ended after $s seconds without opening a window (code $r)"; fi; fi
+  R="RESULT: does NOT work, see PROBLEM"
+  if [ -n "$w" ]; then R="RESULT: works, it opened"; ok "its window opened after $s seconds: $(wmctrl -l | grep "^$w" | cut -d' ' -f5-)"
+  elif kill -0 $p 2>/dev/null; then R="RESULT: unclear, no window yet"; bad "no window after $s seconds, but it is still running (slow start, or it works without a window)"
+  else wait $p; r=$?; if [[ "$K" == *console* ]] && [ $r = 0 ]; then R="RESULT: works, a program without a window"; ok "a program without a window, it ended normally"; else bad "it ended after $s seconds without opening a window (code $r)"; fi; fi
   grep -v "^wine: created\|BOX64" "$L" | grep -oE 'Library [^ ]+ \(which is needed by [^)]*\) not found' | sort -u | while read -r _ d _ _ _ _ by _; do
     bad "missing file: $d (needed by $(sed -E 's/.*\\+//; s/["\)]//g' <<<"$by"))"
     case "${d,,}" in
@@ -62,7 +66,7 @@ P
   grep -qiE "mscoree|mono.*(not|fail)|System\.(IO|Type|Missing|Dll|TypeLoad|Reflection)[A-Za-z.]*Exception" "$L" && { bad "a problem with .NET"; todo "Look for a version for .NET Framework 4 or a self-contained one."; }
   grep -qiE "Unhandled exception|page fault|Unhandled page" "$L" && { bad "the program crashed"; todo "Try an older or portable version, or the 32-bit one."; }
   grep -qiE "ntoskrnl|\.sys|service.*fail" "$L" && info "it tried to use a driver or service, those do not work here"
-  echo "  INFO     messages (most are harmless when the window opened):"; grep -vE "BOX64|^$|fixme" "$L" | cut -c1-200 | sort | uniq -c | sort -rn | head -8 | sed 's/^/             /'; rm -f "$L" ;;
+  echo "  INFO     messages (most are harmless when the window opened):"; grep -vE "BOX64|^$|fixme" "$L" | cut -c1-200 | sort | uniq -c | sort -rn | head -8 | sed 's/^/             /'; rm -f "$L"; echo "$R" ;;
 stop) [ -n "$2" ] || exit 2; p=$(running | grep -iF -- "$2" | awk '{print $1}'); [ -n "$p" ] && kill $p && echo "stopped $2" || echo "nothing running for $2" ;;
 stop-all) wineserver -k; echo "all Windows programs closed" ;;
 *) echo "usage: windows status | check FILE_OR_NAME | stop NAME | stop-all"; exit 2 ;;
