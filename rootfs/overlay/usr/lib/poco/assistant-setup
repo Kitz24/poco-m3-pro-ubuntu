@@ -5,6 +5,7 @@
 set -e
 A=io.github.qwersyk.Newelle
 command -v flatpak >/dev/null || apt-get install -y --no-install-recommends flatpak
+command -v wmctrl >/dev/null || apt-get install -y --no-install-recommends wmctrl      # brings the visible terminal to the front
 flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak info --system $A >/dev/null 2>&1 || flatpak install --system -y --noninteractive flathub $A
-flatpak override --system --talk-name=org.freedesktop.Flatpak $A
+flatpak override --system --talk-name=org.freedesktop.Flatpak --filesystem='~/AGENTS.md:ro' $A

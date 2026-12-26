@@ -2,6 +2,7 @@
 # The assistant button: a tap starts talking. Without a Google key yet it opens the normal window, where the key goes in the settings.
 A=io.github.qwersyk.Newelle; M="${XDG_CONFIG_HOME:-$HOME/.config}/poco-assistant"; K="$HOME/.var/app/$A/config/glib-2.0/settings/keyfile"
 if ! flatpak info $A >/dev/null 2>&1; then exec notify-send -i dialog-information "Assistant" "Not installed yet: sudo /usr/lib/poco/assistant-setup"; fi
+[ -e "$HOME/AGENTS.md" ] || cp /usr/share/poco/AGENTS.md "$HOME/"
 if [ ! -e "$M" ]; then      # our settings, once; everything can be changed in the app afterwards
   flatpak run --command=python3 $A - "$HOME" <<'P' && touch "$M"
 import json, sys
@@ -12,21 +13,35 @@ s.set_boolean('auto-run', True)                 # only what the rules below and 
 s.set_string('path', sys.argv[1])
 s.set_string('external-terminal', 'xfce4-terminal -x bash -c {0}')
 s.set_string('language-model', 'gemini')
-llm = json.loads(s.get_string('llm-settings') or '{}'); llm.setdefault('gemini', {}).setdefault('model', 'gemini-3.8-flash')
+llm = json.loads(s.get_string('llm-settings') or '{}'); g = llm.setdefault('gemini', {}); g.setdefault('model', 'models/gemini-3.5-flash-lite')
+# favourites come first in the model list: the light models, made for many requests; the big ones were overloaded for free keys
+g['favorites'] = ['models/gemini-3.5-flash-lite', 'models/gemini-3.1-flash-lite', 'models/gemma-4-26b-a4b-it', 'models/gemma-4-31b-it']; g.pop('models', None)
 s.set_string('llm-settings', json.dumps(llm))
 s.set_string('command-execution-permissions', json.dumps([   # first match wins
     {'pattern': r'\.ssh|\.gnupg|\.var/|wayvnc|keyring|passw|shadow|secret|token|credential|cookie|_history|opera|mozilla|chrom', 'action': 'ask'},
     {'pattern': r'^\s*grep\b.*\s(-[a-z]*r|--(dereference-)?recursive|--include)', 'action': 'ask'},
+    {'pattern': r'^(df|free|uptime|nproc|lsblk)( -[a-zA-Z]+)?( /)?\Z', 'action': 'allow'},      # only show something
+    {'pattern': r'^(wpctl status|nmcli (device|device status|general)|bluetoothctl (devices|show)|flatpak list|snap list|apt-cache (policy|search)( [a-z0-9][a-z0-9.+-]*)+)\Z', 'action': 'allow'},
+    # the same in the window the user watches; no quotes, $, ; or | possible inside
+    {'pattern': r"^/usr/lib/poco/show (--last|'((ls|df|free|uptime|nproc|lsblk|pwd|date)( [\w./~+-]+)*|wpctl status|nmcli (device|device status|general)|bluetoothctl (devices|show)|flatpak list|snap list|apt-cache (policy|search)( [a-z0-9][a-z0-9.+-]*)+)')\Z", 'action': 'allow'},
     {'pattern': r'^exo-open --launch (FileManager|TerminalEmulator|WebBrowser( https://www\.youtube\.com(/results\?search_query=[a-z0-9+%]+)?)?)\Z', 'action': 'allow'},
     {'pattern': r'^wpctl set-(volume|mute) @DEFAULT_AUDIO_SINK@ [0-9.]+(%[+-]?|[+-])?\Z', 'action': 'allow'},
     {'pattern': r'^wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle\Z', 'action': 'allow'}]))
-s.set_string('user-custom-prompts', json.dumps([{'key': 'user_custom_poco', 'title': 'This computer', 'description': 'Where the assistant runs', 'text':
-  'You run on a POCO M3 Pro phone with Ubuntu 26.04 (ARM, 4 GB memory) and an XFCE desktop shown on a TV. The user is new to Linux and often talks '
-  'instead of typing: keep answers short and in plain words. Do things yourself with the command tool instead of telling the user what to type. '
-  'These run without asking when used exactly like this, alone, without quotes or other commands: exo-open --launch WebBrowser ; '
-  'exo-open --launch WebBrowser https://www.youtube.com/results?search_query=WORDS+WITH+PLUS ; exo-open --launch FileManager ; '
-  'wpctl set-volume @DEFAULT_AUDIO_SINK@ 50% (also 10%+ or 10%-) ; wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle. '
-  'Start other programs with setsid -f. sudo needs a password, so for sudo open a terminal for the user.'}]))
+# paths outside the home folder always ask; the visible terminal itself may not count as one
+s.set_string('path-security-levels', json.dumps([{'path': '{{main_path}}', 'level': 'trusted'}, {'path': '/tmp', 'level': 'sandboxed'}, {'path': '/usr/lib/poco/show', 'level': 'trusted'}]))
+s.set_string('user-custom-prompts', '[]')
+prompts = json.loads(s.get_string('prompts-settings') or '{}'); prompts['agent.md'] = True      # what it knows about this computer: ~/AGENTS.md
+s.set_string('prompts-settings', json.dumps(prompts))
+# its own file tools only see the inside of the box and would report files that never arrive: everything goes through commands and the rules above
+tools = json.loads(s.get_string('tools-settings') or '{}')
+for t in ('read_file', 'write_file', 'edit', 'glob', 'list_directory', 'grep_search'): tools.setdefault(t, {})['enabled'] = False
+s.set_string('tools-settings', json.dumps(tools))
+# the app works from the copy in its profile, so change that too
+profiles = json.loads(s.get_string('profiles') or '{}'); copy = profiles.get('Assistant', {}).get('settings')
+if copy:
+    for k in ('virtualization', 'auto-run', 'external-terminal', 'language-model', 'llm-settings', 'command-execution-permissions', 'path-security-levels',
+              'user-custom-prompts', 'prompts-settings', 'tools-settings'): copy[k] = s.get_value(k).unpack()
+    s.set_string('profiles', json.dumps(profiles))
 Gio.Settings.sync()
 P
 fi
