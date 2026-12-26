@@ -76,6 +76,11 @@ Known causes:
 ## Recipes
 **Play a video or music.** `/usr/lib/poco/show '/usr/lib/poco/play WORDS'` plays the first YouTube result. Opening the YouTube start page is not playing a video.
 
+**"Which app can I use for ...?"** This is a question: suggest, do not install yet.
+1. Think of two to four fitting apps and check them all in one command: `/usr/lib/poco/show 'apt-cache policy NAME1 NAME2 NAME3'`. No idea: `/usr/lib/poco/show 'apt-cache search WORD | head -30'` or `flatpak search WORD`.
+2. `Installed:` with a version number means it is already here: say that first. `Candidate: (none)` or no output means it does not exist: do not suggest it.
+3. Answer with one recommendation and at most one other, each with a few words why. Prefer light apps with windows and buttons, the phone has 4 GB memory. End with: "Shall I install it?" Install only after a yes.
+
 **Install an app.** First `apt-cache policy NAME`. Prefer `apt`, then Flathub (`flatpak search NAME`), then snap. It must exist for ARM (`arm64`, `aarch64`); Linux files for `amd64` or `x86_64` do not run here. Windows `.exe` files do, see below, but prefer a Linux app.
 
 - Windows programs (.exe, .msi, Wine): load the skill `windows-apps` first. Does not start or shows an error: `/usr/lib/poco/show '/usr/lib/poco/windows check NAME'`.

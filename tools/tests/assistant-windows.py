@@ -22,7 +22,7 @@ for _ in range(9):
             if f["name"] == "load_skill": res = open(f"{S}/{a['name']}/SKILL.md").read() if a.get("name") in desc else "no such skill"
             else:
                 q = a.get("command", ""); m = re.match(r"\s*/usr/lib/poco/show\s+(.*)", q, re.S); w = shlex.split(m.group(1)) if m else []; q = " ".join(w) if m else q
-                if all(re.match(r"\s*(/usr/lib/poco/windows (check|status)|ls|find|which|echo|apt-cache policy)\b", x) and not re.search(r"[;&|<>`$]|-(delete|exec|ok|fprint|fls)", x) for x in re.split(r"\|\||&&", q.replace("2>/dev/null", ""))): res = subprocess.run(["bash", "-c", q], capture_output=True, text=True, timeout=60, env={**os.environ, "DISPLAY": ":78", "POCO_TEST": "1"}).stdout
+                if all(re.match(r"\s*(/usr/lib/poco/windows (check|status)|ls|find|which|echo|apt-cache (policy|search|show)|apt (search|show|list)|flatpak (search|list|info)|snap (find|info|list)|head|grep|sort)\b", x) and not re.search(r"[;&|<>`$]|-(delete|exec|ok|fprint|fls)", x) for x in re.split(r"\|\||&&|\|", q.replace("2>/dev/null", ""))): res = subprocess.run(["bash", "-c", q], capture_output=True, text=True, timeout=60, env={**os.environ, "DISPLAY": ":78", "POCO_TEST": "1"}).stdout
                 else: res = "(test: only looking is possible here, command not run)"
             out.append({"functionResponse": {"name": f["name"], "response": {"result": res[:6000]}, **({"id": f["id"]} if "id" in f else {})}})
     if not out: break
