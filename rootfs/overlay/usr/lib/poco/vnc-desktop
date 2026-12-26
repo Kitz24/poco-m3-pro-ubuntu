@@ -9,8 +9,10 @@ xauth -q -f "$XAUTHORITY" add "$D" . "$(openssl rand -hex 16)" 2>/dev/null
 SIZE=$(cat "$C/poco-vnc-size" 2>/dev/null); [[ "$SIZE" =~ ^[0-9]{3,4}x[0-9]{3,4}$ ]] || SIZE=1280x720      # set by vnc-size
 # without password (vnc-password off): still encrypted, and IPv4 only, so never reachable from the internet through IPv6
 LOGIN=(-SecurityTypes RA2,RA2_256,X509Vnc,TLSVnc); [ -e "$C/poco-vnc-open" ] && LOGIN=(-SecurityTypes X509None,TLSNone -UseIPv6=0)
+# Highest JPEG quality a viewer can get (rootfs/patches/jpeg-cap.c): 60 makes a full-screen video 3 times smaller for the Wi-Fi. 100 = no limit.
+Q=$(cat "$C/poco-vnc-quality" 2>/dev/null); [[ "$Q" =~ ^[0-9]{1,3}$ ]] || Q=60
 # One viewer at a time, a new one replaces the old: TV apps leave old sessions open and then draw everything several times.
-Xtigervnc $D -geometry "${POCO_VNC_SIZE:-$SIZE}" -depth 24 -dpi 96 -auth "$XAUTHORITY" -nolisten tcp -rfbport 5900 -localhost=0 \
+LD_PRELOAD=/usr/lib/poco/jpeg-cap.so POCO_JPEG_MAX=$Q Xtigervnc $D -geometry "${POCO_VNC_SIZE:-$SIZE}" -depth 24 -dpi 96 -auth "$XAUTHORITY" -nolisten tcp -rfbport 5900 -localhost=0 \
   "${LOGIN[@]}" -X509Cert "$C/wayvnc/tls_cert.pem" -X509Key "$C/wayvnc/tls_key.pem" -PasswordFile "$C/wayvnc/passwd" -RSAKey "$C/wayvnc/rsa_key.pem" \
   -AlwaysShared=0 -NeverShared=1 -DisconnectClients=1 -FrameRate 60 -desktop "$(hostname)" & XP=$!
 trap 'kill $XP 2>/dev/null' EXIT
