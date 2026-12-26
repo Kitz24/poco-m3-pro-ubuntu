@@ -1,0 +1,5 @@
+#!/bin/bash
+# Add one line to what the assistant knows (~/AGENTS.md, section "Learned"). usage: remember 'what was wrong and what helped'
+F="$HOME/AGENTS.md"; T=$(tr '\n' ' ' <<<"$*" | cut -c1-300); [ -n "${T// }" ] || { echo "usage: remember 'text'"; exit 2; }
+grep -q '^## Learned' "$F" || printf '\n## Learned\n' >> "$F"
+printf -- '- %s: %s\n' "$(date +%F)" "$T" >> "$F" && echo "Remembered: $T"

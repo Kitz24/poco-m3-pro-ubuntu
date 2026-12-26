@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Fix problems
+Comment=Checks sound, internet and speed, and repairs what it can
+Exec=xfce4-terminal --disable-server --title="Fix problems" --geometry=100x34 -x bash -c "/usr/lib/poco/doctor; echo; read -rp 'Finished. Press Enter to close.'"
+Icon=applications-utilities
+Categories=System;

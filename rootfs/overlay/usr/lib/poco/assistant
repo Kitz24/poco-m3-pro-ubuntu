@@ -18,12 +18,12 @@ llm = json.loads(s.get_string('llm-settings') or '{}'); g = llm.setdefault('gemi
 # favourites come first in the model list: the light models, made for many requests; the big ones were overloaded for free keys
 g['favorites'] = ['models/gemini-3.5-flash-lite', 'models/gemini-3.1-flash-lite', 'models/gemma-4-26b-a4b-it', 'models/gemma-4-31b-it']; g.pop('models', None)
 s.set_string('llm-settings', json.dumps(llm))
-# Auto mode: a list of harmless commands runs by itself, everything not on it asks. A list of dangerous ones would be too easy to get around.
+# Auto mode: first a list of harmless commands that always run, then a list of risky ones that ask, then everything else runs in the visible terminal.
 arg = r"""(?: (?:[\w./~+:=,@%*-]+|"[^"'$`\\\n]*"))*"""
 prog = (r'(?:ls|df|free|uptime|nproc|lsblk|lscpu|lsusb|pwd|date|ps|pgrep|cat|head|tail|wc|sort|cut|tr|grep|find|file|stat|du|tree|which|whereis|echo|basename|dirname|realpath'
         r'|sha256sum|md5sum|uname|whoami|id|cd|mkdir|touch|gio info|xdg-user-dir|notify-send|apt list|apt show|apt search|apt-cache policy|apt-cache search|apt-cache show'
         r'|flatpak list|flatpak search|flatpak info|snap list|snap find|snap info|wpctl status|wpctl get-volume|wpctl set-volume|wpctl set-mute|wpctl set-default'
-        r'|bluetoothctl devices|bluetoothctl show|bluetoothctl info|bluetoothctl connect|bluetoothctl disconnect|/usr/lib/poco/desktop-icon)' + arg +
+        r'|bluetoothctl devices|bluetoothctl show|bluetoothctl info|bluetoothctl connect|bluetoothctl disconnect|/usr/lib/poco/desktop-icon|/usr/lib/poco/doctor)' + arg +
         r'|cp -n(?: (?:[\w./~+:@%,][\w./~+:@%,-]*|"[^-"\'$`\\\n][^"\'$`\\\n]*"))+|uniq(?: -\w+)?|nmcli(?: device| device status| device wifi| device wifi list| general)?')
 seg = '(?:' + prog + r')(?: 2>/dev/null| 2>&1)?'
 # not even with a harmless program: writing or running things through options, endless output, hidden files by wildcard
@@ -33,16 +33,42 @@ line = no + seg + r'(?: ?(?:\||;|&&|\|\|) ?' + seg + ')*'
 plain = line.replace(arg, arg[:-3] + r"|'[^'\n]*'))*")      # outside the visible terminal single quotes are possible too
 web = r'https?://[\w.-]+(?:/[\w./~%+-]*)?(?:\?(?:q|search_query|v)=[\w%+.-]+)?'
 app = r'(?:setsid -f )?(?:exo-open --launch (?:FileManager|TerminalEmulator|WebBrowser)|gtk-launch [\w.-]+|xdg-open|exo-open|opera|thunar|libreoffice(?: --\w+)?)(?: (?:' + web + r'|(?!\S*\.(?:desktop|sh|py|run|jar|appimage|deb)\b)~/[\w./+-]+))?'
+def word(w): return r"""(?:^|[\s;|&(){}`"'/=])(?:""" + w + r""")(?=$|[\s;|&(){}`"'<>])"""
+rest = r'[^|;&\n]*'
+risky = [
+    word(r'rm|rmdir|shred|truncate|unlink|wipe|srm|sudo|su|doas|pkexec|run0|passwd|chmod|chown|chattr|setfacl|setcap|mount|umount|losetup|swapoff|insmod|rmmod|modprobe|fastboot|adb|blkdiscard|parted|fdisk|wipefs'),
+    word(r'reboot|poweroff|halt|shutdown|init|telinit|kexec|rfkill|xfce4-session-logout|crontab|batch|systemd-run|docker|podman|lxc|virsh|snapctl|visudo|ln|tee|rsync'),
+    word(r'sh|bash|zsh|dash|ksh|fish|rbash|python[\d.]*|perl|ruby|node|php|lua|tclsh|expect|gcc|cc|make|eval|exec|source|command|builtin|env|alias|trap|xargs|parallel|busybox|toybox|script|gdb|strace|git|vi|vim|nano|ed|ex'),
+    word(r'wget|ssh|scp|sftp|ftp|lftp|nc|ncat|netcat|socat|telnet|rclone|aria2c|mail|sendmail|gpg|openssl|base64|base32|xxd|secret-tool|gdbus|dbus-send|busctl|xdotool|xte'),
+    r'(?:^|[;|&(]\s*|show \')(?:at|\.)\s', r'\bcurl\b(?!(?: -(?:[sSIL]+|o /dev/null|m \d+))* https?://[\w.-]+/?(?=$|[\s\'|;&]))', r'/dev/(?:tcp|udp|sd|mem|block|mapper)', r'https?://',
+    r'\b(?:apt|apt-get|aptitude|snap|flatpak|pip3?|pipx|npm|gem|cargo|add-apt-repository)\b' + rest + r'\b(?:install|remove|uninstall|purge|upgrade|update|autoremove|clean|refresh|revert|override|run|reinstall|full-upgrade|dist-upgrade|remote-\w+|connect|disconnect|set|alias|enable|disable|build|download|source|edit-sources|config|exec|kill|repair|mask|switch|restart|stop)\b',
+    r'\bdpkg\b(?!\s+(?:-[lsLS]\b|--list|--status|--search|--print|--get))',
+    r'\bsystemctl\b(?!(?:\s+--[\w=-]+)*\s+(?:status|list-[\w-]+|is-[\w-]+|show|cat)\b)(?!\s+(?:--user\s+)?--failed)(?!\s+--user\s+(?:re)?start\s+(?:poco-tv-sound|wireplumber)(?:\.service)?(?=$|[\s;&|\']))',
+    r'\b(?:hostnamectl|timedatectl|localectl|loginctl)\s+(?:set|kill|term|lock|act|en|dis|hib|sus)', r'\bjournalctl\b' + rest + r'--(?:vac|rot|flu|rel|set)',
+    r'\bnmcli\b' + rest + r'\b(?:d|de|del|dele|delet|delete|down|disconnect|off|modify|mod|edit|add|import|export|connect|reload|up|hotspot|clone|reapply)\b', r'\bnmcli\b' + rest + r'\s(?:-s|--show)',
+    r'\bbluetoothctl\b' + rest + r'\b(?:remove|off|untrust|block)\b',
+    r'\b(?:gsettings|dconf)\s+(?:set|reset|write|load)(?!\s+org\.(?:gnome\.desktop\.interface|onboard)\b)', r'\bxfconf-query\b(?!' + rest + r'-c (?:xsettings|xfwm4|xfce4-desktop|xfce4-terminal|displays)\b)' + rest + r'\s-(?:s|n|r|-set|-create|-reset|t|a)\b',
+    r'\b(?:kill|killall|pkill|xkill)\b(?!(?: -\w+)? (?:opera|epiphany|epiphany-browser|soffice\.bin|thunar|onboard|mousepad|ristretto|vlc|mpv|firefox)(?=$|[\s;&|\']))',
+    r'\bfind\b[^;&\n]*[\s"\']-(?:delete|exec|ok|fprint|fls)', r'\bsed\b' + rest + r'\s-(?:\w*i|-in)', r'\bsed\b[^;&\n]*[/\d;"\'\s][we]\s', r'\bawk\b[^&\n]*(?:system|getline|print[^}\n]*[|>])', r'\btar\b' + rest + r'(?:--to-|--checkpoint|--use-|\s-I)', r'\b(?:sort|tree)\b' + rest + r'[\s"\']-(?:\w*o|-[oc])|--files0-from',
+    r'\b(?:xfce4-terminal|xterm|x-terminal-emulator|setsid|nohup|timeout|nice)\b' + rest + r'\s(?:-x|-e|--command|--execute)', r'/usr/lib/poco/(?!(?:show|doctor|desktop-icon|remember)(?![\w-]))[\w-]+|vnc-size',
+    r'\b(?:LD_\w+|PATH|BASH_ENV|ENV|PROMPT_COMMAND|IFS|SHELL|HOME)=', r'\(\)\s*\{|\bfunction\b', r'\$\{|\$IFS|\$[\'"]', r'(?:^|[;|&(]\s*|show \')["\']?[$`]', r'\\(?![.|()\[\]*+?$^sdwbn/])', r'\w["\'][\w"\']+["\']?\w|\w""|\w\'\'|(?:^|[\s;|&(\'])["\']\w*["\']\w',      # ways to write a command so that it is not recognised
+    r'\buniq\b(?:\s+-\S+)*\s+[^\s|;&\'-]\S*\s+[^\s|;&\']', r'\b(?:tail|journalctl|dmesg)\b' + rest + r'\s-(?:\w*[fF]\b|-follow)', r'\b(?:opera|epiphany|libreoffice|soffice)\b\s+-',
+    r'\b(?:ping|dig|nslookup|host|avahi-\w+|getent)\b' + rest + r'[$`]',
+    r'>\|', r'(?<!>)>{1,2}(?!>)(?!\s*(?:/dev/null|&\d|(?:"?~/)?"?[A-Za-z]))', r'>>?\s*\S*/?\.[A-Za-z]\w*(?=/|$|[\s\'";])(?<!\.\.)(?=\S*/|(?:bash|profile|zsh|x))', r'\bcd\b' + rest + r'[/\s"\']\.[A-Za-z][\s\S]*(?:>|\b(?:cp|mv|touch|unzip|tar|install)\b)',
+    r'\b(?:cp|mv|install|touch|mkdir|tar|unzip|dd)\b' + rest + r'[\s/"\']\.[A-Za-z]', r'\b(?:cp|mv)\b' + rest + r'(?:-\w*f|--(?:force|backup|update|remove|target|no-t|sup))',
+    r'[\s/"\']\.[^\s/.]*[*?\[{]|\*[^\s]*/\.', r'\b(?:xdg-open|exo-open|gio (?:open|launch))\b' + rest + r'\.(?:desktop|sh|py|run|jar|appimage|deb)\b']
+show = r"^/usr/lib/poco/show '"
 s.set_string('command-execution-permissions', json.dumps([   # first match wins
-    {'pattern': r'\.ssh|\.gnupg|\.var\b|\.config|\.cache|\.mozilla|wayvnc|keyring|passw|shadow|secret|token|credential|cookie|_history|\.docker|\.netrc|\.pki|apikey', 'action': 'ask'},
-    {'pattern': r'\bgrep\b.*\s(-\w*r|--(dereference-)?recursive|--include|-\w*d\b|--directories)', 'action': 'ask'},      # would read hidden files too
+    {'pattern': r'\.ssh|\.gnupg|\.var\b|\.mozilla|config/(?:opera|google|chromium|wayvnc|goa|gnupg|pulse/cookie)|epiphany/|login data|wayvnc|keyring|passw|shadow|secret|token|credential|cookie|_history|\.docker|\.netrc|\.pki|apikey|show-secrets|system-connections|wpa_|environ\b', 'action': 'ask'},
+    {'pattern': r'\bgrep\b.*\s(-\w*r|--(dereference-)?recursive|--include|-\w*d\b|--directories)(?!.*\s(?:/etc|/var/log|/usr|~/[A-Za-z])[\w./-]*\'?(?:\s*\||\Z))', 'action': 'ask'},      # would read hidden files too
     {'pattern': r'\b(?:sort|tree)\b[^|;&]*[\s"\']-(?:\w*o|-[oc])|--files0-from', 'action': 'ask'},      # Newelle itself lets these overwrite files
     {'pattern': r'^/usr/lib/poco/show (?:--last|' + "'" + line + "'" + r')\Z', 'action': 'allow'},
     {'pattern': '^' + plain + r'\Z', 'action': 'allow'},
-    {'pattern': '^(?:' + app + '|/usr/lib/poco/show ' + "'" + app + "'" + r')\Z', 'action': 'allow'}]))
-# paths outside the home folder always ask, except these
-s.set_string('path-security-levels', json.dumps([{'path': '{{main_path}}', 'level': 'trusted'}, {'path': '/tmp', 'level': 'sandboxed'}] + [{'path': p, 'level': 'trusted'} for p in
-    ('/usr/lib/poco/show', '/usr/lib/poco/desktop-icon', '/usr/share', '/var/lib/flatpak/exports', '/media')]))
+    {'pattern': '^(?:' + app + '|/usr/lib/poco/show ' + "'" + app + "'" + r')\Z', 'action': 'allow'}]
+    + [{'pattern': show + r"curl(?: -(?:[sSIL]+|o /dev/null|m \d+))+ https?://[\w.-]+/?'\Z", 'action': 'allow'}]      # is a website reachable
+    + [{'pattern': x, 'action': 'ask'} for x in risky]
+    + [{'pattern': show + r"[^']+'\Z", 'action': 'allow'}]))
+s.set_string('path-security-levels', json.dumps([{'path': p, 'level': 'trusted'} for p in ('{{main_path}}', '/', '/tmp')]))      # the rules above decide, not the folder
 s.set_string('user-custom-prompts', '[]')
 prompts = json.loads(s.get_string('prompts-settings') or '{}'); prompts['agent.md'] = True      # what it knows about this computer: ~/AGENTS.md
 s.set_string('prompts-settings', json.dumps(prompts))

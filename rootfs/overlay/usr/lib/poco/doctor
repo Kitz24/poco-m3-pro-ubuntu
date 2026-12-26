@@ -1,0 +1,66 @@
+#!/bin/bash
+# Finds and fixes the usual problems without a password, in plain words. For the assistant and for people.
+# usage: doctor [sound|internet|slow|desktop|errors|all]
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}" LC_ALL=C.UTF-8
+ok() { echo "  OK       $*"; }; bad() { echo "  PROBLEM  $*"; }; fix() { echo "  FIXED    $*"; }; todo() { echo "  DO THIS  $*"; }; info() { echo "  INFO     $*"; }
+up() { systemctl --user -q is-active "$1"; }; port() { timeout 2 bash -c "</dev/tcp/$1/$2" 2>/dev/null; }
+sinks() { wpctl status -n | sed -n '/Sinks:/,/Sources:/p' | grep -E '[0-9]+\. '; }
+tvsink() { sinks | grep raop_sink | head -1; }; num() { grep -oE '[0-9]+\.' <<<"$1" | head -1 | tr -d .; }
+tvip() {      # the TV that is watching, else the last sound output, else a Google TV on the network
+  local i; i=$(ss -Htn state established '( sport = :5900 )' | awk '{print $NF}' | sed -E 's/^\[?(::ffff:)?([0-9.]+)\]?:[0-9]+$/\2/' | head -1)
+  [ -n "$i" ] && port "$i" 8009 || i=$(wpctl status -n | grep -oE 'raop_sink\.\S+' | grep -oE '([0-9]+\.){3}[0-9]+' | tail -1)
+  [ -n "$i" ] || i=$(timeout 5 avahi-browse -rtp _googlecast._tcp 2>/dev/null | awk -F';' '$1=="=" && $3=="IPv4" {print $8; exit}'); echo "$i"
+}
+sound() {
+  echo "SOUND"
+  for s in pipewire wireplumber pipewire-pulse poco-tv-sound; do up $s || { bad "$s was not running"; systemctl --user reset-failed $s 2>/dev/null; timeout 15 systemctl --user start $s && fix "started $s"; }; done
+  local t ip; t=$(tvsink)
+  if [ -z "$t" ]; then
+    ip=$(tvip)
+    if [ -z "$ip" ]; then bad "No TV found on the network."; todo "Switch the TV on and check that it is on the same Wi-Fi."
+    elif port "$ip" 7000; then
+      bad "The TV offers sound (AirPlay) but the phone does not show it."; systemctl --user restart poco-tv-sound
+      for _ in $(seq 24); do t=$(tvsink); [ -n "$t" ] && break; sleep .5; done
+      if [ -n "$t" ]; then fix "searched for the TV again"; else todo "Close and open MirrCast TV on the TV, then run this again."; fi
+    elif ping -c1 -W2 "$ip" >/dev/null; then
+      bad "The TV ($ip) is on, but the app MirrCast TV is not running there. It cannot be started from the phone."
+      todo "On the TV: open the app MirrCast TV with the remote, then go back to the VNC app. The TV appears in the sound menu by itself after a few seconds."
+    else bad "The TV ($ip) does not answer."; todo "Switch the TV on and check that it is on the same Wi-Fi."; fi
+  fi
+  if [ -n "$t" ]; then
+    ok "TV sound is available"
+    if grep -q '\*' <<<"$t"; then ok "the TV is selected as output"; else wpctl set-default "$(num "$t")" && fix "selected the TV as output (back to the phone: the speaker icon in the top bar)"; fi
+  fi
+  if wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q MUTED; then wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 && fix "sound was muted"; fi
+  info "$(wpctl get-volume @DEFAULT_AUDIO_SINK@), output: $(sinks | grep '\*' | sed -E 's/.*[0-9]+\. //; s/ +\[.*//')"
+}
+internet() {
+  echo "INTERNET"; local g; g=$(ip -4 route show default | awk '{print $3; exit}')
+  if [ -z "$g" ]; then bad "Wi-Fi is not connected"; todo "Choose the Wi-Fi on the phone's own screen (swipe down)."; return; fi
+  ok "Wi-Fi connected: $(nmcli -t -f ACTIVE,SIGNAL,FREQ device wifi list --rescan no 2>/dev/null | awk -F: '$1=="yes" {print "signal " $2 " of 100, " $3; exit}')"
+  if ping -c2 -i.3 -W2 "$g" >/dev/null; then ok "router answers"; else bad "the router does not answer"; todo "Restart the router."; fi
+  if ping -c2 -i.3 -W2 1.1.1.1 >/dev/null; then ok "internet answers"; else bad "no internet behind the router"; todo "Restart the router or ask the provider."; fi
+  if timeout 4 getent ahosts google.com >/dev/null; then ok "names are found"; else bad "names are not found (DNS)"; todo "Restart the router."; fi
+  local v; v=$(curl -s -o /dev/null -m 8 -w '%{speed_download}' 'https://speed.cloudflare.com/__down?bytes=5000000'); [ "${v%.*}" -gt 0 ] 2>/dev/null && info "speed about $((${v%.*}*8/1000000)) Mbit/s (video needs 5, HD 10)"
+}
+slow() {
+  echo "SPEED"; local a; a=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
+  if [ "$a" -lt 500 ]; then bad "only $a MB of memory available"; todo "Close browser tabs or one of the apps below."; else ok "$a MB of memory available"; fi
+  info "most memory: $(for d in /proc/[0-9]*; do [ -r $d/smaps_rollup ] && awk -v n="$(cat $d/comm 2>/dev/null)" '/^Pss:/ {print $2, n}' $d/smaps_rollup; done 2>/dev/null | awk '{m[$2]+=$1} END {for (i in m) if (m[i]>150000) printf "%d %s\n", m[i]/1024, i}' | sort -rn | head -4 | awk '{printf "%s%s %s MB", s, $2, $1; s=", "}')"
+  local c; c=$(top -bn2 -d1 -w200 | awk '/^top/ {n++} n==2 && $1 ~ /^[0-9]+$/ && $9>15 {printf "%s%s %d%%", s, $12, $9; s=", "; if (++k==4) exit}'); info "busiest: ${c:-nothing special} (100% = one of 8 cores)"
+  local t; t=$(cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null | awk '$1>0 && $1<150000' | sort -n | tail -1); if [ "${t:-0}" -gt 80000 ]; then bad "the phone is hot: $((t/1000)) °C"; todo "Take it out of the case or away from the sun."; else ok "temperature $((${t:-0}/1000)) °C"; fi
+  local d; d=$(df --output=pcent / | tail -1 | tr -dc 0-9); if [ "$d" -gt 90 ]; then bad "storage is $d% full"; todo "Delete big files: du -h ~ | sort -rh | head"; else ok "storage $d% full"; fi
+}
+desktop() {
+  echo "TV DESKTOP"
+  if up poco-vnc-desktop; then ok "running"; else bad "not running"; systemctl --user start poco-vnc-desktop && fix "started it"; fi
+  for p in xfce4-panel xfdesktop xfwm4; do
+    pgrep -u "$(id -un)" -x $p >/dev/null || { bad "$p is not running"; [ "$DISPLAY" = :5 ] && { setsid -f $p >/dev/null 2>&1; sleep 2; pgrep -x $p >/dev/null && fix "started $p"; }; }; done
+  if ss -Htn state established '( sport = :5900 )' | grep -q .; then ok "a TV or computer is connected"; else info "nobody is connected right now. Address: $(hostname -I | awk '{print $1}'):5900"; fi
+}
+errors() {
+  echo "ERRORS OF THE LAST 30 MINUTES"
+  local f; f=$( (systemctl --failed --no-legend --plain; systemctl --user --failed --no-legend --plain) | awk '$1 != "xdg-document-portal.service" {print $1}' | paste -sd' '); [ -n "$f" ] && bad "failed services: $f (details: journalctl -u NAME or journalctl --user -u NAME)" || ok "no failed services"
+  journalctl --since -30min -p 3 --no-pager -o cat -q 2>/dev/null | cut -c1-140 | sed -E 's/[0-9]{3,}/N/g' | sort | uniq -c | sort -rn | head -6 | sed 's/^/  /'
+}
+case "${1:-all}" in sound|internet|slow|desktop|errors) "$1" ;; all) sound; internet; slow; desktop; errors ;; *) echo "usage: doctor [sound|internet|slow|desktop|errors|all]"; exit 2 ;; esac
