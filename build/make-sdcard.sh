@@ -15,7 +15,9 @@ a=s.index('static const struct mt6360_regulator_desc mt6360_regulator_descs[]');
 e=re.split(r'(?=\tMT6360_REGULATOR_DESC\()',s[a:b]); k=[x for x in e[1:] if '"ldo3"' in x or '"ldo5"' in x]; assert len(e)==9 and len(k)==2
 open(p,'w').write(s[:a]+e[0]+''.join(k)+s[b:])
 Y
-printf 'obj-m := camellia-sdcard.o camellia-sd-power.o mtk-sd.o\nmtk-sd-y := mtk-sd-main.o cqhci-core.o mmc_hsq.o\nccflags-y += -Wno-unused-const-variable\n' > $T/Makefile
+# No aliases: at start udev would otherwise load them before the corrected description, with the wrong addresses.
+sed -i "/^MODULE_DEVICE_TABLE/d" $T/mtk-sd-main.c $T/camellia-sd-power.c
+printf 'obj-m := camellia-sdcard.o camellia-sd-power.o camellia-sd.o\ncamellia-sd-y := mtk-sd-main.o cqhci-core.o mmc_hsq.o\nccflags-y += -Wno-unused-const-variable\n' > $T/Makefile
 make -s -C $K O=$P/out M=$T ARCH=arm64 LLVM=1 modules
-for m in camellia-sdcard camellia-sd-power mtk-sd; do llvm-strip --strip-debug -o "$D/$m.ko" $T/$m.ko; echo "$m $(modinfo -F vermagic "$D/$m.ko")"; done
+for m in camellia-sdcard camellia-sd-power camellia-sd; do llvm-strip --strip-debug -o "$D/$m.ko" $T/$m.ko; echo "$m $(modinfo -F vermagic "$D/$m.ko")"; done
 strings "$D/camellia-sd-power.ko" | grep -xE "LDO[0-9]|BUCK[0-9]" | sort -u | paste -sd' '

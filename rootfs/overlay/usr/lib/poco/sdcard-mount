@@ -1,0 +1,4 @@
+#!/bin/sh
+# Open a memory card like a click on it would: /run/media/USER/NAME. usage: sdcard-mount mmcblk0p1 (runs as the user, see poco-sdcard-mount@.service)
+findmnt -rn -S "/dev/$1" >/dev/null && exit 0
+udisksctl mount --no-user-interaction -b "/dev/$1" || findmnt -rn -S "/dev/$1" >/dev/null

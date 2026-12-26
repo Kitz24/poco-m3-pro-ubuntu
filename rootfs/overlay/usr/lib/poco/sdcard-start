@@ -1,0 +1,9 @@
+#!/bin/sh
+# Memory card slot. If the phone froze while loading it last time, it stays off: delete /var/lib/poco/sdcard-loading to try again.
+# Switch off for good: touch /etc/poco-no-sdcard
+F=/var/lib/poco/sdcard-loading
+[ -e /etc/poco-no-sdcard ] && exit 0
+[ -e $F ] && { echo "the phone stopped while loading the card slot last time, skipped. To try again: rm $F" >&2; exit 0; }
+mkdir -p /var/lib/poco; : > $F; sync
+for m in mt6360-core camellia-sdcard camellia-sd-power camellia-sd; do modprobe $m || { rm -f $F; exit 1; }; done
+sleep 10; rm -f $F; sync

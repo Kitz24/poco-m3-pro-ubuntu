@@ -1,0 +1,5 @@
+// The memory card may be opened at start, before anybody touched the screen. Only the card, no other drive.
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.udisks2.filesystem-mount" && subject.user == "krishna" && /^\/dev\/mmcblk[0-9]/.test(action.lookup("device") || ""))
+        return polkit.Result.YES;
+});

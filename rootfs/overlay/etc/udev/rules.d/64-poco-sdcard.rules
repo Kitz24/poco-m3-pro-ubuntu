@@ -1,0 +1,2 @@
+# Memory card: the phone's own storage is sd*, so mmcblk* is always the card.
+ACTION=="add", SUBSYSTEM=="block", KERNEL=="mmcblk*", ENV{ID_FS_USAGE}=="filesystem", TAG+="systemd", ENV{SYSTEMD_WANTS}+="poco-sdcard-mount@%k.service"

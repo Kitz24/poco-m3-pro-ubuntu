@@ -1,0 +1,9 @@
+[Unit]
+Description=POCO M3 Pro memory card slot
+After=poco-hw.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/poco/sdcard-start
+[Install]
+WantedBy=multi-user.target
