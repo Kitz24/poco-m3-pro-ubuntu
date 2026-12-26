@@ -1,0 +1,8 @@
+#!/bin/sh
+# Open a Windows program or installer (.exe, .msi) with Hangover (Wine with a translator for Intel/AMD programs). usage: windows-app FILE
+[ -n "$1" ] || { exec wine explorer; }
+command -v wine >/dev/null || { notify-send -i dialog-error "Windows apps are not installed"; exit 1; }
+f=$(realpath -- "$1"); cd "$(dirname -- "$f")" || exit 1      # portable programs look for their files next to them
+notify-send -t 6000 -i application-x-ms-dos-executable "Starting $(basename -- "$f")" "Windows apps need about 5 to 20 seconds." 2>/dev/null
+export WINEDEBUG=-all BOX64_NOBANNER=1
+exec wine start /unix "$f"

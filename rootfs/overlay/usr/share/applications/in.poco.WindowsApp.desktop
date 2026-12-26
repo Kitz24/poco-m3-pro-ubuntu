@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Windows app
+Comment=Open a Windows program or installer
+Exec=/usr/lib/poco/windows-app %f
+Icon=application-x-ms-dos-executable
+NoDisplay=true
+MimeType=application/vnd.microsoft.portable-executable;application/x-ms-dos-executable;application/x-msdownload;application/x-msi;
