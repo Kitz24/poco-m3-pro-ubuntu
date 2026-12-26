@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* Memory card slot. Addresses, clocks and supplies are from Android's device tree (stock/live-redacted.dts, msdc1). */
+/dts-v1/;
+/plugin/;
+#include <dt-bindings/clock/mediatek,mt6833-clk.h>
+
+&{/soc/i2c@11e01000/pmic@34} {
+	regulator {
+		sd_vmc: ldo3 {
+			regulator-name = "sd_vmc";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <3300000>;
+		};
+		sd_vmch: ldo5 {
+			regulator-name = "sd_vmch";
+			regulator-min-microvolt = <3000000>;
+			regulator-max-microvolt = <3300000>;
+		};
+	};
+};
+
+&{/soc/mmc@11240000} {
+	reg = <0 0x11240000 0 0x1000>, <0 0x11c70000 0 0x1000>;
+	clocks = <&speaker_topckgen CLK_TOP_MSDC30_1_SEL>, <&wifi_infra CLK_IFRAO_MSDC1>, <&wifi_infra CLK_IFRAO_MSDC1_SRC>;
+	clock-names = "source", "hclk", "source_cg";
+	max-frequency = <25000000>;
+	vmmc-supply = <&sd_vmch>;
+	vqmmc-supply = <&sd_vmc>;
+	no-1-8-v;
+	no-mmc;
+	status = "okay";
+};
