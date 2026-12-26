@@ -1,0 +1,8 @@
+[Unit]
+Description=POCO M3 Pro charger current
+After=poco-hw.service
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/poco/charge-limit
+[Install]
+WantedBy=multi-user.target

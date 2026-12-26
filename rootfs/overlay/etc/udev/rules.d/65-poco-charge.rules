@@ -1,0 +1,2 @@
+# Cable plugged in or out: check again how much current is allowed
+ACTION=="change", SUBSYSTEM=="power_supply", KERNEL=="mt6360-chg*", RUN+="/usr/bin/systemctl --no-block restart poco-charge.service"

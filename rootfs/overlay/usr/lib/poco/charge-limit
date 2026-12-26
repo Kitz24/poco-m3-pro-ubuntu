@@ -1,0 +1,10 @@
+#!/bin/sh
+# How much the phone may take from the cable: 1 A from a charger, 0.5 A from a computer. Runs at start and whenever a cable is plugged in or out.
+# The battery's own charging current stays at 0.5 A: Linux cannot read the battery temperature here. Off switch: touch /etc/poco-no-fast-input
+for C in /sys/class/power_supply/mt6360-chg*; do [ -w "$C/input_current_limit" ] || exit 0; done
+echo 500000 > "$C/input_current_limit"
+[ -e /etc/poco-no-fast-input ] && exit 0
+sleep 8      # a computer has started talking to the phone by now
+[ "$(cat "$C/online")" = 1 ] || exit 0
+for u in /sys/class/udc/*/state; do [ "$(cat "$u")" = "not attached" ] || { echo "computer: 0.5 A"; exit 0; }; done
+echo 1000000 > "$C/input_current_limit"; echo "charger: 1 A"
