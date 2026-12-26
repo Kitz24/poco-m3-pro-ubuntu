@@ -14,6 +14,8 @@ s.set_boolean('hide-history-on-launch', True)    # beside the terminal it would 
 s.set_string('path', sys.argv[1])
 s.set_string('external-terminal', 'xfce4-terminal -x bash -c {0}')
 s.set_string('language-model', 'gemini')
+tts = json.loads(s.get_string('tts-voice') or '{}'); tts.setdefault('gtts', {}).setdefault('voice', 'en')      # none chosen = the first in the list, Afrikaans
+s.set_string('tts-voice', json.dumps(tts))
 llm = json.loads(s.get_string('llm-settings') or '{}'); g = llm.setdefault('gemini', {}); g.setdefault('model', 'models/gemini-3.5-flash-lite')
 # favourites come first in the model list: the light models, made for many requests; the big ones were overloaded for free keys
 g['favorites'] = ['models/gemini-3.5-flash-lite', 'models/gemini-3.1-flash-lite', 'models/gemma-4-26b-a4b-it', 'models/gemma-4-31b-it']; g.pop('models', None)
@@ -79,7 +81,7 @@ s.set_string('tools-settings', json.dumps(tools))
 # the app works from the copy in its profile, so change that too
 profiles = json.loads(s.get_string('profiles') or '{}'); copy = profiles.get('Assistant', {}).get('settings')
 if copy:
-    for k in ('virtualization', 'auto-run', 'hide-history-on-launch', 'external-terminal', 'language-model', 'llm-settings', 'command-execution-permissions', 'path-security-levels',
+    for k in ('virtualization', 'auto-run', 'hide-history-on-launch', 'external-terminal', 'language-model', 'llm-settings', 'tts-voice', 'command-execution-permissions', 'path-security-levels',
               'user-custom-prompts', 'prompts-settings', 'tools-settings'): copy[k] = s.get_value(k).unpack()
     s.set_string('profiles', json.dumps(profiles))
 Gio.Settings.sync()
