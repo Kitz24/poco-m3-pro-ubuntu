@@ -53,7 +53,7 @@ risky = [
     r'\|\|[\s\S]*\b(?:kill|killall|pkill)\b',      # closing an app as plan B
     r'\b(?:kill|killall|pkill|xkill)\b(?!(?: -\w+)? (?:opera|epiphany|epiphany-browser|soffice\.bin|thunar|onboard|mousepad|ristretto|vlc|mpv|firefox)(?=$|[\s;&|\']))',
     r'\bfind\b[^;&\n]*[\s"\']-(?:delete|exec|ok|fprint|fls)', r'\bsed\b' + rest + r'\s-(?:\w*i|-in)', r'\bsed\b[^;&\n]*[/\d;"\'\s][we]\s', r'\bawk\b[^&\n]*(?:system|getline|print[^}\n]*[|>])', r'\btar\b' + rest + r'(?:--to-|--checkpoint|--use-|\s-I)', r'\b(?:sort|tree)\b' + rest + r'[\s"\']-(?:\w*o|-[oc])|--files0-from',
-    r'\b(?:xfce4-terminal|xterm|x-terminal-emulator|setsid|nohup|timeout|nice)\b' + rest + r'\s(?:-x|-e|--command|--execute)', r'/usr/lib/poco/(?!(?:show|doctor|desktop|desktop-icon|panel-button|remember)(?![\w-]))[\w-]+|vnc-size',
+    r'\b(?:xfce4-terminal|xterm|x-terminal-emulator|setsid|nohup|timeout|nice)\b' + rest + r'\s(?:-x|-e|--command|--execute)', r'/usr/lib/poco/(?!(?:show|doctor|desktop|play|video-check|desktop-icon|panel-button|remember)(?![\w-]))[\w-]+|vnc-size',
     r'\b(?:LD_\w+|PATH|BASH_ENV|ENV|PROMPT_COMMAND|IFS|SHELL|HOME)=', r'\(\)\s*\{|\bfunction\b', r'\$\{|\$IFS|\$[\'"]', r'(?:^|[;|&(]\s*|show \')["\']?[$`]', r'\\(?![.|()\[\]*+?$^sdwbn/])', r'\w["\'][\w"\']+["\']?\w|\w""|\w\'\'|(?:^|[\s;|&(\'])["\']\w*["\']\w',      # ways to write a command so that it is not recognised
     r'\buniq\b(?:\s+-\S+)*\s+[^\s|;&\'-]\S*\s+[^\s|;&\']', r'\b(?:tail|journalctl|dmesg)\b' + rest + r'\s-(?:\w*[fF]\b|-follow)', r'(?<!wmctrl -r )\b(?:opera|epiphany|libreoffice|soffice)\b\s+-',
     r'\b(?:ping|dig|nslookup|host|avahi-\w+|getent)\b' + rest + r'[$`]',

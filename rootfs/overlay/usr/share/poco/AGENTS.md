@@ -49,6 +49,7 @@ Do not guess and do not give up after one try:
 1. Run the doctor first. It checks and repairs without a password: `/usr/lib/poco/doctor sound` (no sound, TV missing in the sound menu), `internet`, `slow`, `desktop`, `errors`, or without a word for everything. A line with `DO THIS` is something only the user can do: tell them exactly that.
 2. Not solved: read the logs, `journalctl --user -u NAME -n 40 --no-pager`, `systemctl --user status NAME`, `journalctl -p 3 --since "-30min" --no-pager`, and look at the scripts in `/usr/lib/poco/`.
 3. Say in one sentence what the cause is, change one thing, then check again whether it works now.
+   One look at `top` proves nothing: while an app starts everything is busy. Measure while the problem is there.
 4. Solved something the doctor did not know: save it with `/usr/lib/poco/show '/usr/lib/poco/remember "what was wrong and what helped"'`.
 5. Not solved after about five tries: say what you found and what you tried.
 
@@ -57,11 +58,14 @@ Known causes:
 - **Sound comes late or from the wrong place:** output is chosen with the speaker icon in the top bar, or `wpctl status` and `wpctl set-default NUMBER`.
 - **Normal messages, not the cause of anything:** `cannot find consys pinctrl`, `rlmGetSupportRxNss`, `RTKit error`, `xdg-document-portal` failed, `Endpoint registered`, and anything only from the start of the phone. If the logs show nothing real, say so instead of blaming one of these.
 - **Bluetooth:** `bluetoothctl show`, `bluetoothctl devices Paired`, `bluetoothctl info ADDRESS`. Sound goes to the TV over AirPlay, not over Bluetooth, because searching for Bluetooth devices slows down Wi-Fi and makes videos stutter. Bluetooth is off after every start of the phone, on purpose. On: `rfkill unblock bluetooth`, off: `rfkill block bluetooth`.
+- **Video choppy:** never answer from general knowledge, measure: `/usr/lib/poco/show '/usr/lib/poco/doctor video'`, **while a video is playing** (it takes 8 to 20 seconds). No video playing: start one with `play`, then `/usr/lib/poco/show 'sleep 15'`, then measure. Tell the user the number that is bad and the `DO THIS`. Usual causes: YouTube sends 1080p with 60 pictures/s, too heavy for the phone (choose 480p); the TV's VNC app takes only about 17 pictures/s.
 - **An app is frozen:** `pkill opera; sleep 1; gtk-launch opera`.
 - **You yourself answer "503 high demand":** Google is busy. The user presses Regenerate or picks another starred model.
 - **The whole TV desktop hangs:** restarting it closes all its apps and also you: `systemctl --user restart poco-vnc-desktop`. Last resort: hold the phone's power button for 15 seconds.
 
 ## Recipes
+**Play a video or music.** `/usr/lib/poco/show '/usr/lib/poco/play WORDS'` plays the first YouTube result. Opening the YouTube start page is not playing a video.
+
 **Install an app.** First `apt-cache policy NAME`. Prefer `apt`, then Flathub (`flatpak search NAME`), then snap. It must exist for ARM (`arm64`, `aarch64`); files for `amd64` or `x86_64` and Windows `.exe` files do not run here.
 
 ## Rules

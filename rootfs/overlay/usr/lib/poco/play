@@ -1,0 +1,12 @@
+#!/usr/bin/python3 -Wignore
+"""Play a video from YouTube in the browser: the first result for the words. usage: play WORDS..."""
+import json, re, subprocess, sys, urllib.parse, urllib.request
+q = ' '.join(sys.argv[1:]).strip()
+if not q: sys.exit(__doc__)
+r = urllib.request.Request('https://www.youtube.com/results?hl=en&search_query='+urllib.parse.quote_plus(q), headers={'User-Agent': 'Mozilla/5.0 (X11; Linux aarch64) AppleWebKit/537.36 Chrome/140 Safari/537.36', 'Cookie': 'SOCS=CAI'})
+try: t = urllib.request.urlopen(r, timeout=12).read().decode('utf-8', 'replace')
+except OSError as e: sys.exit(f'YouTube does not answer: {e}')
+m = re.search(r'"videoRenderer":\{"videoId":"([\w-]{11})".*?"title":\{"runs":\[\{"text":("(?:[^"\\]|\\.)*")', t, re.S)
+if not m: sys.exit(f'Nothing found for: {q}')
+subprocess.Popen(['setsid', '-f', 'gtk-launch', 'opera', f'https://www.youtube.com/watch?v={m[1]}'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+print('Opening in the browser:', json.loads(m[2])); print('It starts after about 10 seconds. An ad may come first.')

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Finds and fixes the usual problems without a password, in plain words. For the assistant and for people.
-# usage: doctor [sound|internet|slow|desktop|errors|all]
+# usage: doctor [sound|internet|slow|desktop|errors|all], or doctor video while a video plays
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}" LC_ALL=C.UTF-8
 ok() { echo "  OK       $*"; }; bad() { echo "  PROBLEM  $*"; }; fix() { echo "  FIXED    $*"; }; todo() { echo "  DO THIS  $*"; }; info() { echo "  INFO     $*"; }
 up() { systemctl --user -q is-active "$1"; }; port() { timeout 2 bash -c "</dev/tcp/$1/$2" 2>/dev/null; }
@@ -68,4 +68,4 @@ errors() {
   local f; f=$( (systemctl --failed --no-legend --plain; systemctl --user --failed --no-legend --plain) | awk '$1 != "xdg-document-portal.service" {print $1}' | paste -sd' '); [ -n "$f" ] && bad "failed services: $f (details: journalctl -u NAME or journalctl --user -u NAME)" || ok "no failed services"
   journalctl --since -30min -p 3 --no-pager -o cat -q 2>/dev/null | cut -c1-140 | sed -E 's/[0-9]{3,}/N/g' | sort | uniq -c | sort -rn | head -6 | sed 's/^/  /'
 }
-case "${1:-all}" in sound|internet|slow|desktop|errors) "$1" ;; all) sound; internet; slow; desktop; errors ;; *) echo "usage: doctor [sound|internet|slow|desktop|errors|all]"; exit 2 ;; esac
+case "${1:-all}" in video) exec /usr/lib/poco/video-check ;; sound|internet|slow|desktop|errors) "$1" ;; all) sound; internet; slow; desktop; errors ;; *) echo "usage: doctor [sound|internet|slow|desktop|errors|all|video]"; exit 2 ;; esac
