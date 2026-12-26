@@ -1,0 +1,7 @@
+#!/bin/bash
+# May VNC apps connect to the TV desktop (port 5900)? usage: vnc-access on | off
+# The VNC server itself has to keep running: it IS the TV desktop, Moonlight films it. "off" only closes its door to the network.
+# Used at the next start of the TV desktop: restart the phone, or  systemctl --user restart poco-vnc-desktop  (closes the apps open there).
+F="${XDG_CONFIG_HOME:-$HOME/.config}/poco-vnc-closed"
+case "$1" in off) touch "$F" ;; on) rm -f "$F" ;; *) echo "usage: vnc-access on | off"; exit 1 ;; esac
+echo "VNC $1, from the next start of the TV desktop on."

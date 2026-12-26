@@ -72,7 +72,8 @@ desktop() {
       "${Q[@]}" -p /plugins/plugin-$i/items -r 2>/dev/null; "${Q[@]}" -p /plugins/plugin-$i/items -n -a "${a[@]}" && n=$((n+1)); done
     if [ $n -gt 0 ]; then bad "$n buttons in the bars had lost their app"; xfce4-panel -r >/dev/null 2>&1; sleep 2; fix "put the apps back"; else ok "the buttons in the bars have their apps"; fi
   fi
-  if ss -Htn state established '( sport = :5900 )' | grep -q .; then ok "a TV or computer is connected"; else info "nobody is connected right now. Address: $(hostname -I | awk '{print $1}'):5900"; fi
+  if [ -e "$XDG_RUNTIME_DIR/poco-moonlight" ]; then ok "the TV is connected through Moonlight"
+  elif ss -Htn state established '( sport = :5900 )' | grep -q .; then ok "a TV or computer is connected"; else info "nobody is connected right now. On the TV: open Moonlight and choose TV desktop"; fi
 }
 errors() {
   echo "ERRORS OF THE LAST 30 MINUTES"
