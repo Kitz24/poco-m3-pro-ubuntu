@@ -7,8 +7,3 @@ Icon=/var/lib/flatpak/exports/share/icons/hicolor/scalable/apps/io.github.qwersy
 Terminal=false
 Categories=Utility;
 OnlyShowIn=XFCE;
-Actions=window;
-
-[Desktop Action window]
-Name=Open the chat window
-Exec=/usr/lib/poco/assistant window

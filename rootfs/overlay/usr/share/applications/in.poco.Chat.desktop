@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=AI Chat
+Comment=Type to the AI assistant
+Exec=/usr/lib/poco/assistant window
+Icon=/var/lib/flatpak/exports/share/icons/hicolor/scalable/apps/io.github.qwersyk.Newelle.svg
+Terminal=false
+Categories=Utility;
+OnlyShowIn=XFCE;
