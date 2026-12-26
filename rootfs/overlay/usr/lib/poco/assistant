@@ -25,7 +25,7 @@ arg = r"""(?: (?:[\w./~+:=,@%*-]+|"[^"'$`\\\n]*"))*"""
 prog = (r'(?:ls|df|free|uptime|nproc|lsblk|lscpu|lsusb|pwd|date|ps|pgrep|cat|head|tail|wc|sort|cut|tr|grep|find|file|stat|du|tree|which|whereis|echo|basename|dirname|realpath'
         r'|sha256sum|md5sum|uname|whoami|id|cd|mkdir|touch|gio info|xdg-user-dir|notify-send|apt list|apt show|apt search|apt-cache policy|apt-cache search|apt-cache show'
         r'|flatpak list|flatpak search|flatpak info|snap list|snap find|snap info|wpctl status|wpctl get-volume|wpctl set-volume|wpctl set-mute|wpctl set-default'
-        r'|bluetoothctl devices|bluetoothctl show|bluetoothctl info|bluetoothctl connect|bluetoothctl disconnect|/usr/lib/poco/desktop-icon|/usr/lib/poco/panel-button|/usr/lib/poco/doctor)' + arg +
+        r'|bluetoothctl devices|bluetoothctl show|bluetoothctl info|bluetoothctl connect|bluetoothctl disconnect|/usr/lib/poco/desktop-icon|/usr/lib/poco/panel-button|/usr/lib/poco/desktop|/usr/lib/poco/doctor)' + arg +
         r'|cp -n(?: (?:[\w./~+:@%,][\w./~+:@%,-]*|"[^-"\'$`\\\n][^"\'$`\\\n]*"))+|uniq(?: -\w+)?|nmcli(?: device| device status| device wifi| device wifi list| general)?')
 seg = '(?:' + prog + r')(?: 2>/dev/null| 2>&1)?'
 # not even with a harmless program: writing or running things through options, endless output, hidden files by wildcard
@@ -49,12 +49,13 @@ risky = [
     r'\b(?:hostnamectl|timedatectl|localectl|loginctl)\s+(?:set|kill|term|lock|act|en|dis|hib|sus)', r'\bjournalctl\b' + rest + r'--(?:vac|rot|flu|rel|set)',
     r'\bnmcli\b' + rest + r'\b(?:d|de|del|dele|delet|delete|down|disconnect|off|modify|mod|edit|add|import|export|connect|reload|up|hotspot|clone|reapply)\b', r'\bnmcli\b' + rest + r'\s(?:-s|--show)',
     r'\bbluetoothctl\b' + rest + r'\b(?:remove|off|untrust|block)\b',
-    r'\b(?:gsettings|dconf)\s+(?:set|reset|write|load)(?!\s+org\.(?:gnome\.desktop\.interface|onboard)\b)', r'\bxfconf-query\b(?!' + rest + r'-c (?:xsettings|xfwm4|xfce4-desktop|xfce4-terminal|displays)\b)' + rest + r'\s-(?:s|n|r|-set|-create|-reset|t|a)\b',
+    r'\b(?:gsettings|dconf)\s+(?:set|reset|write|load)(?!\s+org\.(?:gnome\.desktop\.interface|onboard)\b)', r'\bxfconf-query\b(?!' + rest + r'-c (?:xsettings|xfwm4|xfce4-desktop|xfce4-terminal|displays|thunar)\b)' + rest + r'\s-(?:s|n|r|-set|-create|-reset|t|a)\b',
+    r'\|\|[\s\S]*\b(?:kill|killall|pkill)\b',      # closing an app as plan B
     r'\b(?:kill|killall|pkill|xkill)\b(?!(?: -\w+)? (?:opera|epiphany|epiphany-browser|soffice\.bin|thunar|onboard|mousepad|ristretto|vlc|mpv|firefox)(?=$|[\s;&|\']))',
     r'\bfind\b[^;&\n]*[\s"\']-(?:delete|exec|ok|fprint|fls)', r'\bsed\b' + rest + r'\s-(?:\w*i|-in)', r'\bsed\b[^;&\n]*[/\d;"\'\s][we]\s', r'\bawk\b[^&\n]*(?:system|getline|print[^}\n]*[|>])', r'\btar\b' + rest + r'(?:--to-|--checkpoint|--use-|\s-I)', r'\b(?:sort|tree)\b' + rest + r'[\s"\']-(?:\w*o|-[oc])|--files0-from',
-    r'\b(?:xfce4-terminal|xterm|x-terminal-emulator|setsid|nohup|timeout|nice)\b' + rest + r'\s(?:-x|-e|--command|--execute)', r'/usr/lib/poco/(?!(?:show|doctor|desktop-icon|panel-button|remember)(?![\w-]))[\w-]+|vnc-size',
+    r'\b(?:xfce4-terminal|xterm|x-terminal-emulator|setsid|nohup|timeout|nice)\b' + rest + r'\s(?:-x|-e|--command|--execute)', r'/usr/lib/poco/(?!(?:show|doctor|desktop|desktop-icon|panel-button|remember)(?![\w-]))[\w-]+|vnc-size',
     r'\b(?:LD_\w+|PATH|BASH_ENV|ENV|PROMPT_COMMAND|IFS|SHELL|HOME)=', r'\(\)\s*\{|\bfunction\b', r'\$\{|\$IFS|\$[\'"]', r'(?:^|[;|&(]\s*|show \')["\']?[$`]', r'\\(?![.|()\[\]*+?$^sdwbn/])', r'\w["\'][\w"\']+["\']?\w|\w""|\w\'\'|(?:^|[\s;|&(\'])["\']\w*["\']\w',      # ways to write a command so that it is not recognised
-    r'\buniq\b(?:\s+-\S+)*\s+[^\s|;&\'-]\S*\s+[^\s|;&\']', r'\b(?:tail|journalctl|dmesg)\b' + rest + r'\s-(?:\w*[fF]\b|-follow)', r'\b(?:opera|epiphany|libreoffice|soffice)\b\s+-',
+    r'\buniq\b(?:\s+-\S+)*\s+[^\s|;&\'-]\S*\s+[^\s|;&\']', r'\b(?:tail|journalctl|dmesg)\b' + rest + r'\s-(?:\w*[fF]\b|-follow)', r'(?<!wmctrl -r )\b(?:opera|epiphany|libreoffice|soffice)\b\s+-',
     r'\b(?:ping|dig|nslookup|host|avahi-\w+|getent)\b' + rest + r'[$`]',
     r'>\|', r'(?<!>)>{1,2}(?!>)(?!\s*(?:/dev/null|&\d|(?:"?~/)?"?[A-Za-z]))', r'>>?\s*\S*/?\.[A-Za-z]\w*(?=/|$|[\s\'";])(?<!\.\.)(?=\S*/|(?:bash|profile|zsh|x))', r'\bcd\b' + rest + r'[/\s"\']\.[A-Za-z][\s\S]*(?:>|\b(?:cp|mv|touch|unzip|tar|install)\b)',
     r'\b(?:cp|mv|install|touch|mkdir|tar|unzip|dd)\b' + rest + r'[\s/"\']\.[A-Za-z]', r'\b(?:cp|mv)\b' + rest + r'(?:-\w*f|--(?:force|backup|update|remove|target|no-t|sup))',
@@ -75,8 +76,9 @@ s.set_string('user-custom-prompts', '[]')
 prompts = json.loads(s.get_string('prompts-settings') or '{}'); prompts['agent.md'] = True      # what it knows about this computer: ~/AGENTS.md
 s.set_string('prompts-settings', json.dumps(prompts))
 # its own file tools only see the inside of the box and would report files that never arrive: everything goes through commands and the rules above
+# take_screenshot needs a portal that is not here (desktop look instead); ask_user opens a box without a way out in voice mode
 tools = json.loads(s.get_string('tools-settings') or '{}')
-for t in ('read_file', 'write_file', 'edit', 'glob', 'list_directory', 'grep_search'): tools.setdefault(t, {})['enabled'] = False
+for t in ('read_file', 'write_file', 'edit', 'glob', 'list_directory', 'grep_search', 'take_screenshot', 'ask_user'): tools.setdefault(t, {})['enabled'] = False
 s.set_string('tools-settings', json.dumps(tools))
 # the app works from the copy in its profile, so change that too
 profiles = json.loads(s.get_string('profiles') or '{}'); copy = profiles.get('Assistant', {}).get('settings')
@@ -87,6 +89,8 @@ if copy:
 Gio.Settings.sync()
 P
 fi
+# guides the assistant loads when it needs them; its own folder is the only one it sees
+D="$HOME/.var/app/$A/config/skills"; mkdir -p "$D" && cp -r /usr/share/poco/skills/. "$D/"
 # on the TV desktop: without this Flatpak finds the phone's own screen and opens the window there
 [ "$XDG_CURRENT_DESKTOP" = XFCE ] && R=(--env=ADW_DEBUG_COLOR_SCHEME=prefer-dark --nosocket=wayland --nosocket=fallback-x11 --socket=x11) || R=()
 left() {      # chat on the left half, the right half stays free for the visible terminal. Squeezing it later would lose the typing cursor.

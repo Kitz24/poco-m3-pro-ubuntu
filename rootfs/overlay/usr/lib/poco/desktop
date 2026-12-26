@@ -1,0 +1,195 @@
+#!/usr/bin/python3 -Wignore
+"""Look at and change the TV desktop (XFCE), with undo.
+usage: desktop look [WINDOW]              picture of the screen (or of one window) and the list of windows
+       desktop status                     current settings
+       desktop undo | redo                take back the last change to the desktop | take back the undo
+       desktop text bigger|smaller|normal
+       desktop icons bigger|smaller       icons on the desktop
+       desktop mouse bigger|smaller       mouse pointer
+       desktop theme dark|light
+       desktop wallpaper list|next|FILE
+       desktop dock top|bottom|hide|show  the bar with the big app buttons; the other bar goes to the opposite side
+       desktop clock 12|24|12s|24s        clock with am/pm or 24 hours, s = with seconds
+       desktop click single|double        how icons and files are opened
+       desktop window NAME front|max|full|normal|left|right|hide|close
+       desktop autostart list | add NAME | remove NAME
+       desktop save                       remember the settings now (happens by itself before every change)"""
+import glob, json, os, re, shutil, subprocess, sys, time
+H = os.path.expanduser('~'); S = H+'/.local/state/poco-desktop'; PANEL = H+'/.config/xfce4/panel'; AUTO = H+'/.config/autostart'
+CH = ['xsettings', 'xfwm4', 'xfce4-desktop', 'xfce4-panel', 'xfce4-keyboard-shortcuts', 'xfce4-terminal', 'thunar']
+SKIP = re.compile(r'/recent$|/known-|^/last-|/last-settings')      # change by themselves
+if os.environ.get('XDG_CURRENT_DESKTOP') != 'XFCE': sys.exit('Works only on the TV desktop')
+from gi.repository import Gio, GLib
+bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+def call(m, sig, *a): return bus.call_sync('org.xfce.Xfconf', '/org/xfce/Xfconf', 'org.xfce.Xfconf', m, GLib.Variant(sig, a), None, 0, 5000, None)
+def props(c):
+    try: v = call('GetAllProperties', '(ss)', c, '/').get_child_value(0)
+    except GLib.Error: return {}
+    r = {}
+    for i in range(v.n_children()):
+        e = v.get_child_value(i); r[e.get_child_value(0).get_string()] = e.get_child_value(1).get_variant().print_(True)
+    return {k: x for k, x in r.items() if not SKIP.search(k)}
+def put(c, p, text): call('SetProperty', '(ssv)', c, p, GLib.Variant.parse(None, text, None, None))
+def get(c, p, d=None):
+    try: return call('GetProperty', '(ss)', c, p).unpack()[0]
+    except GLib.Error: return d
+def files(d): return {os.path.relpath(f, d): open(f).read() for f in glob.glob(d+'/**/*.desktop', recursive=True)}
+def state(): return {'props': {c: props(c) for c in CH}, 'panel': files(PANEL), 'auto': files(AUTO)}
+def saved(): return sorted(glob.glob(S+'/[0-9]*.json'))
+def write(f, d):
+    os.makedirs(S, exist_ok=True)
+    with open(f+'.new', 'w') as o: json.dump(d, o)
+    os.replace(f+'.new', f)
+def save():
+    now = state(); l = saved()
+    if l and json.load(open(l[-1])) == now: return
+    write(f'{S}/{time.time_ns()//1000000}.json', now)
+    for f in l[:-40]: os.unlink(f)
+def bar(): subprocess.run(['xfce4-panel', '-r'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(2)
+def restore(old):
+    now = state(); n = []
+    for d, k in ((PANEL, 'panel'), (AUTO, 'auto')):
+        for f, t in old[k].items():
+            if now[k].get(f) != t: os.makedirs(os.path.dirname(f'{d}/{f}'), exist_ok=True); open(f'{d}/{f}', 'w').write(t); n.append(f)
+    for f in set(now['auto'])-set(old['auto']): os.unlink(f'{AUTO}/{f}'); n.append(f)      # kept in the redo file
+    for c in CH:
+        a, b = old['props'].get(c, {}), now['props'][c]
+        for p in a:
+            if a[p] != b.get(p): put(c, p, a[p]); n.append(f'{c} {p}')
+        for p in set(b)-set(a): call('ResetProperty', '(ssb)', c, p, False); n.append(f'{c} {p}')
+    if any(x.startswith('xfce4-panel') for x in n): bar()
+    return n
+def undo():
+    now = state()
+    for f in reversed(saved()):
+        old = json.load(open(f))
+        if old != now:
+            write(S+'/redo.json', now); n = restore(old); os.unlink(f)
+            print('Taken back:', ', '.join(n[:8])+(f' and {len(n)-8} more' if len(n) > 8 else '')); return
+        os.unlink(f)
+    print('Nothing to take back')
+def redo():
+    f = S+'/redo.json'
+    if not os.path.exists(f): sys.exit('Nothing to bring back')
+    old = json.load(open(f)); save(); os.unlink(f); print('Brought back:', ', '.join(restore(old)[:8]))
+def step(v, steps, how):
+    if how == 'bigger': return next((x for x in steps if x > v), steps[-1])
+    if how == 'smaller': return next((x for x in reversed(steps) if x < v), steps[0])
+    usage()
+def windows(): return [l.split(None, 4) for l in subprocess.run(['wmctrl', '-lx'], capture_output=True, text=True).stdout.splitlines()]
+def area():
+    m = re.search(r'\* .*WA: (\d+),(\d+) (\d+)x(\d+)', subprocess.run(['wmctrl', '-d'], capture_output=True, text=True).stdout); return [int(x) for x in m.groups()]
+def frame(i):      # borders and title bar around a window: left, right, top, bottom
+    m = re.search(r'= (\d+), (\d+), (\d+), (\d+)', subprocess.run(['xprop', '-id', str(i), '_NET_FRAME_EXTENTS'], capture_output=True, text=True).stdout); return [int(x) for x in m.groups()] if m else [0]*4
+def rects():      # id, desktop, x, y, width, height with frame, title. wmctrl counts the frame twice in the position.
+    r = []
+    for l in subprocess.run(['wmctrl', '-lG'], capture_output=True, text=True).stdout.splitlines():
+        i, d, x, y, w, h, _, *t = l.split(None, 7)
+        if d != '-1': a, b, c, e = frame(i); r.append((int(i, 16), int(x)-2*a, int(y)-2*c, int(w)+a+b, int(h)+c+e, t[0] if t else ''))
+    return r
+def place(i, x, y, w, h): a, b, c, e = frame(i); wm(i, '-e', f'0,{x},{y},{w-a-b},{h-c-e}')
+def wm(i, *a): subprocess.run(['wmctrl', '-i', '-r', i, *a])
+def window(name, what):
+    if what not in ('front', 'max', 'full', 'normal', 'left', 'right', 'hide', 'close'): usage()
+    W = [w for w in windows() if w[1] != '-1']; n = name.lower()
+    hit = [w for w in W if n in w[2].lower()] or [w for w in W if n in w[-1].lower()]
+    if not hit: sys.exit(f"'{name}' has no open window. Open are: "+', '.join(w[-1] for w in W)+f'\nTo start it: gtk-launch {name}')
+    i = hit[0][0]; x, y, w, h = area(); half = w//2
+    if what == 'close': subprocess.run(['wmctrl', '-i', '-c', i])
+    elif what == 'hide': wm(i, '-b', 'add,hidden')
+    else:
+        if what != 'front': wm(i, '-b', 'remove,fullscreen'); wm(i, '-b', 'remove,maximized_vert,maximized_horz')
+        if what == 'max': wm(i, '-b', 'add,maximized_vert,maximized_horz')
+        if what == 'full': wm(i, '-b', 'add,fullscreen')
+        if what in ('left', 'right'): time.sleep(.2); place(i, x if what == 'left' else x+half, y, half, h)
+        subprocess.run(['wmctrl', '-i', '-a', i])
+    print(f'Done: {hit[0][-1]} -> {what}')
+def fit():      # after a bar moved: windows under it move into the free area
+    x, y, w, h = area()
+    for i, wx, wy, ww, wh, _ in rects():
+        if (ww < w or wh < h) and (wy < y or wy+wh > y+h): n = min(wh, h); place(hex(i), wx, max(y, min(wy, y+h-n)), ww, n)
+def usage(): sys.exit(__doc__.split('\n', 1)[1])
+def wall():
+    r = [p for p in props('xfce4-desktop') if p.endswith('/last-image')]
+    return r or ['/backdrop/screen0/monitorVNC-0/workspace0/last-image']
+def pictures(): return sorted(f for f in glob.glob('/usr/share/backgrounds/**/*', recursive=True)+glob.glob(H+'/Pictures/*') if re.search(r'\.(jpe?g|png|webp)$', f, re.I))
+def app(name):
+    D = ['/usr/share/poco/desktop', H+'/.local/share/applications', '/usr/share/applications', '/var/lib/flatpak/exports/share/applications', '/var/lib/snapd/desktop/applications']
+    if not re.fullmatch(r'[\w.-]+', name): usage()
+    n = re.sub(r'\.desktop$', '', name).lower(); a = [f for d in D for f in sorted(glob.glob(d+'/*.desktop'))]
+    m = [f for f in a if os.path.basename(f)[:-8].lower() == n][:1] or [f for f in a[0:] if n in os.path.basename(f).lower() and not f.startswith(D[0])]
+    if len(m) != 1: sys.exit(f"Not exactly one app fits '{name}':\n"+'\n'.join(os.path.basename(f) for f in m))
+    return m[0]
+def title(f): return next((l[5:].strip() for l in open(f) if l.startswith('Name=')), f)
+def look(name):
+    import gi; gi.require_version('Gdk', '3.0'); gi.require_version('GdkX11', '3.0')
+    from gi.repository import Gdk, GdkX11
+    scr = Gdk.Screen.get_default(); act = scr.get_active_window(); act = act.get_xid() if act else 0
+    W = rects()
+    root = Gdk.get_default_root_window(); area = (0, 0, root.get_width(), root.get_height()); hit = None
+    if name:
+        hit = next((w for w in W if name.lower() in w[5].lower()), None)
+        if not hit: print(f"No window fits '{name}'")
+        else:
+            subprocess.run(['wmctrl', '-i', '-a', hex(hit[0])]); time.sleep(.8)
+            x, y = max(0, hit[1]), max(0, hit[2]); area = (x, y, min(hit[3], area[2]-x), min(hit[4], area[3]-y))
+    p = Gdk.pixbuf_get_from_window(root, *area)
+    if hit and act and act != hit[0]: subprocess.run(['wmctrl', '-i', '-a', hex(act)])
+    # the assistant runs in a box and sees only its own folder. New name each time: it remembers pictures by name.
+    d = H+'/.var/app/io.github.qwersyk.Newelle/data/screens'; os.makedirs(d, mode=0o700, exist_ok=True)
+    f = f"{d}/{time.strftime('%Y%m%d-%H%M%S')}.png"; p.savev(f, 'png', [], []); os.chmod(f, 0o600)
+    o = [w.get_xid() for w in scr.get_window_stack() or []]; W.sort(key=lambda w: -o.index(w[0]) if w[0] in o else 1)
+    print('Open windows, the front one first:' if W else 'No open windows')
+    for w in W: print(f"- {w[5]}{'  [typing goes here]' if w[0] == act else ''}  {w[3]}x{w[4]} at {w[1]},{w[2]}")
+    print(f'Picture saved. To see it, call the tool read_image with path {f}')
+def status():
+    g = lambda c, p, d=None: get(c, p, d)
+    dock = {9: 'top', 10: 'bottom'}.get(int(re.search(r'p=(\d+)', g('xfce4-panel', '/panels/panel-2/position', 'p=0')).group(1)), 'other place')
+    hide = {0: 'always visible', 1: 'hides behind windows', 2: 'always hidden until the mouse touches the edge'}.get(g('xfce4-panel', '/panels/panel-2/autohide-behavior', 0))
+    print(f"text size {round(g('xsettings', '/Xft/DPI', 96)/.96)}%, font {g('xsettings', '/Gtk/FontName')}\ntheme {g('xsettings', '/Net/ThemeName')}, window frames {g('xfwm4', '/general/theme')}, icons {g('xsettings', '/Net/IconThemeName')}\n"
+          f"mouse pointer {g('xsettings', '/Gtk/CursorThemeSize')}, desktop icons {g('xfce4-desktop', '/desktop-icons/icon-size')}, opened with {'one click' if g('xfce4-desktop', '/desktop-icons/single-click') else 'a double click'}\nwallpaper {g('xfce4-desktop', wall()[0])}\ndock at the {dock}, {hide}\nclock {next((get('xfce4-panel', f'/plugins/plugin-{i}/digital-time-format') for i in get('xfce4-panel', '/panels/panel-1/plugin-ids', []) if get('xfce4-panel', f'/plugins/plugin-{i}') == 'clock'), '?')}\nautostart: {', '.join(title(f'{AUTO}/{f}') for f in files(AUTO)) or 'nothing'}\nchanges that can be taken back: {len(saved())}")
+def main(a):
+    c = a[0] if a else ''; v = ' '.join(a[1:])
+    if c == 'look': return look(v)
+    if c == 'status': return status()
+    if c in ('undo', 'redo', 'save') and not v: return globals()[c]()
+    if c == 'autostart' and v == 'list': return print('\n'.join(title(f'{AUTO}/{f}') for f in files(AUTO)) or 'Nothing starts by itself')
+    if c == 'wallpaper' and v == 'list': return print('\n'.join(pictures()))
+    if c == 'window' and len(a) == 3: return window(a[1], a[2])
+    if c not in ('clock', 'click', 'text', 'icons', 'mouse', 'theme', 'wallpaper', 'dock', 'autostart') or not v: usage()
+    save()
+    if c == 'text':
+        d = 96 if v == 'normal' else step(get('xsettings', '/Xft/DPI', 96), [84, 96, 108, 120, 132, 144, 168], v); put('xsettings', '/Xft/DPI', str(d))
+    elif c == 'clock':
+        F = {'12': '%I:%M %p', '12s': '%I:%M:%S %p', '24': '%H:%M', '24s': '%H:%M:%S'}
+        k = [i for i in get('xfce4-panel', '/panels/panel-1/plugin-ids', []) if get('xfce4-panel', f'/plugins/plugin-{i}') == 'clock']
+        if v not in F or not k: usage()
+        put('xfce4-panel', f'/plugins/plugin-{k[0]}/digital-time-format', f"'%a %d %b  {F[v]}'")
+    elif c == 'click':
+        if v not in ('single', 'double'): usage()
+        for ch, p in (('xfce4-desktop', '/desktop-icons/single-click'), ('thunar', '/misc-single-click')): put(ch, p, 'true' if v == 'single' else 'false')
+    elif c == 'icons': put('xfce4-desktop', '/desktop-icons/icon-size', f"uint32 {step(get('xfce4-desktop', '/desktop-icons/icon-size', 48), [32, 48, 64, 80, 96, 128], v)}")
+    elif c == 'mouse': put('xsettings', '/Gtk/CursorThemeSize', str(step(get('xsettings', '/Gtk/CursorThemeSize', 24), [24, 32, 48, 64], v)))
+    elif c == 'theme':
+        if v not in ('dark', 'light'): usage()
+        D = v == 'dark'; n = 'Dark' if D else 'Light'
+        put('xsettings', '/Net/ThemeName', f"'Orchis-{n}'"); put('xfwm4', '/general/theme', f"'Orchis-{n}-hdpi'"); put('xsettings', '/Net/IconThemeName', f"'Papirus-{n}'"); put('xfce4-panel', '/panels/dark-mode', 'true' if D else 'false')
+    elif c == 'wallpaper':
+        cur = get('xfce4-desktop', wall()[0]); P = pictures()
+        f = P[(P.index(cur)+1) % len(P) if cur in P else 0] if v == 'next' else os.path.abspath(os.path.expanduser(v))
+        if v != 'next' and not os.path.exists(f): f = next((x for x in P if v.lower() in os.path.basename(x).lower()), f)
+        if not (os.path.isfile(f) and re.search(r'\.(jpe?g|png|webp)$', f, re.I)): sys.exit(f'Not a picture: {f}\nChoose from: desktop wallpaper list')
+        for p in wall(): put('xfce4-desktop', p, GLib.Variant('s', f).print_(True))
+    elif c == 'dock':
+        if v in ('top', 'bottom'):
+            put('xfce4-panel', '/panels/panel-2/position', f"'p={9 if v == 'top' else 10};x=0;y=0'"); put('xfce4-panel', '/panels/panel-1/position', f"'p={8 if v == 'top' else 6};x=0;y=0'"); bar(); fit()
+        elif v in ('hide', 'show'): put('xfce4-panel', '/panels/panel-2/autohide-behavior', f"uint32 {1 if v == 'hide' else 0}")
+        else: usage()
+    elif c == 'autostart':
+        if len(a) != 3 or a[1] not in ('add', 'remove'): usage()
+        if a[1] == 'add': f = app(a[2]); os.makedirs(AUTO, exist_ok=True); shutil.copyfile(f, f'{AUTO}/{os.path.basename(f)}'); print('Starts by itself with the TV desktop from now on:', title(f)); return
+        m = [f for f in files(AUTO) if a[2].lower() in (f+title(f'{AUTO}/{f}')).lower()]
+        if len(m) != 1: sys.exit('Not in the list: '+a[2])
+        os.unlink(f'{AUTO}/{m[0]}'); print('Does not start by itself any more:', a[2]); return
+    print('Done. Now:'); status()
+main(sys.argv[1:])

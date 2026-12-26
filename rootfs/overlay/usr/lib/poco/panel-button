@@ -7,6 +7,7 @@ ids() { X -p $L | grep -E '^[0-9]+$'; }
 name() { sed -n 's/^Name=//p' "$K/launcher-$1"/*.desktop 2>/dev/null | head -1; }
 save() { local a=() i; for i in "$@"; do a+=(-t int -s "$i"); done; X -p $L -r; X -p $L -n -a "${a[@]}" && xfce4-panel -r && sleep 2; }
 [ -n "$DISPLAY" ] && ids >/dev/null || { echo "Works only on the TV desktop"; exit 1; }
+[ "$1" = --list ] || /usr/lib/poco/desktop save 2>/dev/null
 mapfile -t I < <(ids); [ ${#I[@]} -gt 0 ] || { echo "The bottom bar was not found"; exit 1; }
 case "$1" in
   --list) for i in "${I[@]}"; do name "$i"; done; exit ;;
