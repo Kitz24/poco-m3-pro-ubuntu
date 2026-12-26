@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Can the assistant's model repair a Windows program with our notes and skill? Runs as the user on the phone, uses the Google key in Newelle's settings
-(never printed). Commands run on the invisible desktop :78 and only /usr/lib/poco/windows, ls and find are allowed. usage: assistant-windows.py "QUESTION" """
+(never printed). Commands run on the invisible desktop :78 and only looking is allowed. usage: assistant-windows.py "QUESTION" """
 import json, os, re, shlex, subprocess, sys, urllib.request, urllib.error, time
 H = os.path.expanduser("~"); A = H + "/.var/app/io.github.qwersyk.Newelle/config"
 k = open(A + "/glib-2.0/settings/keyfile").read(); m = re.search(r"^llm-settings='(.*)'$", k, re.M); g = json.loads(m.group(1).replace("\\\\", "\\"))["gemini"]
@@ -22,7 +22,7 @@ for _ in range(9):
             if f["name"] == "load_skill": res = open(f"{S}/{a['name']}/SKILL.md").read() if a.get("name") in desc else "no such skill"
             else:
                 q = a.get("command", ""); m = re.match(r"\s*/usr/lib/poco/show\s+(.*)", q, re.S); w = shlex.split(m.group(1)) if m else []; q = " ".join(w) if m else q
-                if re.match(r"(/usr/lib/poco/windows (check|status)|ls|find)\b", q) and not re.search(r"[;&|<>`$]|-(delete|exec|ok|fprint|fls)", q): res = subprocess.run(["bash", "-c", q], capture_output=True, text=True, timeout=60, env={**os.environ, "DISPLAY": ":78", "POCO_TEST": "1"}).stdout
+                if all(re.match(r"\s*(/usr/lib/poco/windows (check|status)|ls|find|which|echo|apt-cache policy)\b", x) and not re.search(r"[;&|<>`$]|-(delete|exec|ok|fprint|fls)", x) for x in re.split(r"\|\||&&", q.replace("2>/dev/null", ""))): res = subprocess.run(["bash", "-c", q], capture_output=True, text=True, timeout=60, env={**os.environ, "DISPLAY": ":78", "POCO_TEST": "1"}).stdout
                 else: res = "(test: only looking is possible here, command not run)"
             out.append({"functionResponse": {"name": f["name"], "response": {"result": res[:6000]}, **({"id": f["id"]} if "id" in f else {})}})
     if not out: break

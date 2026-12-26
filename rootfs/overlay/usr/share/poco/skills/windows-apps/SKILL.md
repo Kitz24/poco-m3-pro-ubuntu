@@ -14,6 +14,8 @@ Run every command below in the visible terminal: `/usr/lib/poco/show 'COMMAND'`.
 
 Not possible here, say it at once: games with anti-cheat, programs with their own driver, USB dongles, Microsoft Store apps, 16-bit programs, current Microsoft Office and Adobe programs (too big for 4 GB memory).
 
+"Does X work?" or "is X installed?": run `windows check X` alone, not joined with other commands. `which` and `apt` do not know Windows programs. No result, or the command did not run: say you could not check it. Never answer from a guess.
+
 ## Commands
 | Wanted | Command |
 |---|---|

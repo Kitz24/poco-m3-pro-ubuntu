@@ -63,7 +63,7 @@ P
   grep -qiE "Unhandled exception|page fault|Unhandled page" "$L" && { bad "the program crashed"; todo "Try an older or portable version, or the 32-bit one."; }
   grep -qiE "ntoskrnl|\.sys|service.*fail" "$L" && info "it tried to use a driver or service, those do not work here"
   echo "  INFO     messages (most are harmless when the window opened):"; grep -vE "BOX64|^$|fixme" "$L" | cut -c1-200 | sort | uniq -c | sort -rn | head -8 | sed 's/^/             /'; rm -f "$L" ;;
-stop) [ -n "$2" ] || exit 2; running | grep -iF -- "$2" | awk '{print $1}' | xargs -r kill && echo "stopped $2" || echo "nothing running for $2" ;;
+stop) [ -n "$2" ] || exit 2; p=$(running | grep -iF -- "$2" | awk '{print $1}'); [ -n "$p" ] && kill $p && echo "stopped $2" || echo "nothing running for $2" ;;
 stop-all) wineserver -k; echo "all Windows programs closed" ;;
 *) echo "usage: windows status | check FILE_OR_NAME | stop NAME | stop-all"; exit 2 ;;
 esac
