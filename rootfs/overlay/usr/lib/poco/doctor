@@ -61,6 +61,17 @@ desktop() {
   if up poco-vnc-desktop; then ok "running"; else bad "not running"; systemctl --user start poco-vnc-desktop && fix "started it"; fi
   for p in xfce4-panel xfdesktop xfwm4; do
     pgrep -u "$(id -un)" -x $p >/dev/null || { bad "$p is not running"; [ "$DISPLAY" = :5 ] && { setsid -f $p >/dev/null 2>&1; sleep 2; pgrep -x $p >/dev/null && fix "started $p"; }; }; done
+  if [ -n "$DISPLAY" ]; then      # buttons in the bars that lost their app: the files are still there
+    local Q=(xfconf-query -c xfce4-panel) i x f a n=0
+    for i in $("${Q[@]}" -p /panels/panel-1/plugin-ids 2>/dev/null; "${Q[@]}" -p /panels/panel-2/plugin-ids 2>/dev/null); do
+      [[ $i =~ ^[0-9]+$ ]] && [ "$("${Q[@]}" -p /plugins/plugin-$i 2>/dev/null)" = launcher ] || continue
+      "${Q[@]}" -p /plugins/plugin-$i/items 2>/dev/null | grep -q '\.desktop$' && continue
+      mapfile -t f < <(cd "$HOME/.config/xfce4/panel/launcher-$i" 2>/dev/null && ls | grep '\.desktop$'); [ ${#f[@]} -gt 0 ] || continue
+      [ $n = 0 ] && /usr/lib/poco/desktop save >/dev/null 2>&1
+      a=(); for x in "${f[@]}"; do a+=(-t string -s "$x"); done
+      "${Q[@]}" -p /plugins/plugin-$i/items -r 2>/dev/null; "${Q[@]}" -p /plugins/plugin-$i/items -n -a "${a[@]}" && n=$((n+1)); done
+    if [ $n -gt 0 ]; then bad "$n buttons in the bars had lost their app"; xfce4-panel -r >/dev/null 2>&1; sleep 2; fix "put the apps back"; else ok "the buttons in the bars have their apps"; fi
+  fi
   if ss -Htn state established '( sport = :5900 )' | grep -q .; then ok "a TV or computer is connected"; else info "nobody is connected right now. Address: $(hostname -I | awk '{print $1}'):5900"; fi
 }
 errors() {
