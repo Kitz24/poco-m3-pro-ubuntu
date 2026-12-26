@@ -57,6 +57,7 @@ It also needs Xiaomi-specific modem files, call audio and SIM setup. Never write
 
 - Offered, waiting for the owner's answer: Hangover 11.16 (Wine for .exe files, package for Ubuntu 26.04 ARM exists), a "Play on TV" button (Google Cast), no password for installs from the Ubuntu store.
 - Full-screen video over VNC reaches the TV at about 12 pictures/s (1280x720) or 17 (960x540); the TV's VNC app is the limit.
+- Bluetooth starts switched off (`radio-start`, 2026-12-26; searching slows down Wi-Fi and video). Not yet seen after a real restart.
 - TV sound: not yet tested after a restart of the phone. Bluetooth sound from the phone: never tested.
 - Owner to try: brightness slider, power and volume buttons, sideways rotation, power-off.
 - 5 GHz Wi-Fi: no such network at the owner's place yet.

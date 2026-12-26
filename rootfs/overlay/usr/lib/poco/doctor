@@ -44,7 +44,12 @@ internet() {
   local v; v=$(curl -s -o /dev/null -m 8 -w '%{speed_download}' 'https://speed.cloudflare.com/__down?bytes=5000000'); [ "${v%.*}" -gt 0 ] 2>/dev/null && info "speed about $((${v%.*}*8/1000000)) Mbit/s (video needs 5, HD 10)"
 }
 slow() {
-  echo "SPEED"; local a; a=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
+  echo "SPEED"
+  if timeout 3 bluetoothctl show 2>/dev/null | grep -q 'Discovering: yes'; then
+    bad "the phone is searching for Bluetooth devices, that slows down Wi-Fi and videos"
+    if [ -z "$(timeout 3 bluetoothctl devices Connected)" ]; then timeout 5 bluetoothctl power off >/dev/null && fix "switched Bluetooth off"; else todo "Close the Bluetooth page in the settings."; fi
+  fi
+  local a; a=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
   if [ "$a" -lt 500 ]; then bad "only $a MB of memory available"; todo "Close browser tabs or one of the apps below."; else ok "$a MB of memory available"; fi
   info "most memory: $(for d in /proc/[0-9]*; do [ -r $d/smaps_rollup ] && awk -v n="$(cat $d/comm 2>/dev/null)" '/^Pss:/ {print $2, n}' $d/smaps_rollup; done 2>/dev/null | awk '{m[$2]+=$1} END {for (i in m) if (m[i]>150000) printf "%d %s\n", m[i]/1024, i}' | sort -rn | head -4 | awk '{printf "%s%s %s MB", s, $2, $1; s=", "}')"
   local c; c=$(top -bn2 -d1 -w200 | awk '/^top/ {n++} n==2 && $1 ~ /^[0-9]+$/ && $9>15 {printf "%s%s %d%%", s, $12, $9; s=", "; if (++k==4) exit}'); info "busiest: ${c:-nothing special} (100% = one of 8 cores)"

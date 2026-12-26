@@ -29,7 +29,11 @@ done
 [ -d /sys/class/net/wlan0 ] || echo "wlan0 did not appear" >&2
 if [ -f $CAL/bt.bin ] && [ ! -d /sys/module/btmtk_stp ]; then
     addr=$(python3 -c "import sys; a=open(sys.argv[1],'rb').read(6); assert len(a)==6 and any(a) and not a[0]&1; print(a.hex(':').upper())" $CAL/bt.bin) &&
+        # Bluetooth starts switched off: it shares the 2.4 GHz radio with Wi-Fi, searching for devices makes videos stutter.
+        # systemd restores the last state when the device appears, so change that too.
+        mkdir -p /var/lib/systemd/rfkill; echo 1 > /var/lib/systemd/rfkill/bluetooth
         modprobe btmtk_stp "bdaddr=$addr" || echo "Bluetooth did not start" >&2
+        rfkill block bluetooth || true
 fi
 systemd-notify --ready || true
 wait "$launcher"

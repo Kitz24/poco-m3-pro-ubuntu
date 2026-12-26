@@ -44,7 +44,7 @@ Known causes:
 - **No TV in the sound menu:** the TV gets its sound over AirPlay from the app **MirrCast TV** on the TV. If it is closed, the TV disappears. The user opens it with the remote and goes back to the VNC app. The phone cannot open it.
 - **Sound comes late or from the wrong place:** output is chosen with the speaker icon in the top bar, or `wpctl status` and `wpctl set-default NUMBER`.
 - **Normal messages, not the cause of anything:** `cannot find consys pinctrl`, `rlmGetSupportRxNss`, `RTKit error`, `xdg-document-portal` failed, `Endpoint registered`, and anything only from the start of the phone. If the logs show nothing real, say so instead of blaming one of these.
-- **Bluetooth:** `bluetoothctl show`, `bluetoothctl devices Paired`, `bluetoothctl info ADDRESS`. Sound goes to the TV over AirPlay, not over Bluetooth, because Bluetooth made videos stutter.
+- **Bluetooth:** `bluetoothctl show`, `bluetoothctl devices Paired`, `bluetoothctl info ADDRESS`. Sound goes to the TV over AirPlay, not over Bluetooth, because searching for Bluetooth devices slows down Wi-Fi and makes videos stutter. Bluetooth is off after every start of the phone, on purpose. On: `rfkill unblock bluetooth`, off: `rfkill block bluetooth`.
 - **An app is frozen:** `pkill opera; sleep 1; gtk-launch opera`.
 - **You yourself answer "503 high demand":** Google is busy. The user presses Regenerate or picks another starred model.
 - **The whole TV desktop hangs:** restarting it closes all its apps and also you: `systemctl --user restart poco-vnc-desktop`. Last resort: hold the phone's power button for 15 seconds.
