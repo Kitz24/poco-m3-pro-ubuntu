@@ -7,7 +7,7 @@ ready=
 wake() {
   local s; for _ in $(seq 20); do s=$(sink) && break; sleep .5; done; [ -n "$s" ] || return
   head -c 88200 /dev/zero | timeout 8 pw-cat -p --raw --rate 44100 --channels 2 --format s16 --target "${s#* }" - 2>/dev/null
-  local v; v=$(grep -xE '[0-9]\.[0-9]+' "$S" 2>/dev/null); wpctl set-volume "${s%%.*}" "${v:-1.0}"; ready=$s
+  local v; v=$(grep -xE '[0-9]\.[0-9]+' "$S" 2>/dev/null); wpctl set-volume "${s%%.*}" "${v:-1.0}"; /usr/lib/poco/sound-sync apply >/dev/null 2>&1; ready=$s
 }
 while :; do      # an event when a TV comes or goes; once a minute keep the volume
   if read -r -t 60 l; then
