@@ -7,16 +7,18 @@ fi
 Xtigervnc :79 -SecurityTypes None -localhost -rfbport 5979 -geometry 1280x720 >/dev/null 2>&1 & X=$!; export DISPLAY=:79 GDK_BACKEND=x11; sleep 1.2; xfwm4 & sleep 1
 win() { python3 -W ignore - "$@" <<'P' &
 import sys, gi; gi.require_version('Gtk','3.0'); from gi.repository import Gtk, GLib, Gdk
-name, x, y, w, h, fps = sys.argv[1], *map(int, sys.argv[2:]); GLib.set_prgname(name); Gdk.set_program_class(name)
+import os, time; AD = float(os.environ.get('AD', 0)); T0 = time.time(); name, x, y, w, h, fps = sys.argv[1], *map(int, sys.argv[2:]); GLib.set_prgname(name); Gdk.set_program_class(name)
 a = Gtk.Window(title=name); d = Gtk.DrawingArea(); a.add(d); a.set_default_size(w, h); a.move(x, y); n = [0]
-def draw(_, c): n[0] += 1; c.set_source_rgb(n[0]%7/7, n[0]%11/11, n[0]%5/5); c.paint()
+def draw(_, c):
+    n[0] += 1; c.set_source_rgb(n[0]%7/7, n[0]%11/11, n[0]%5/5); c.paint()
+    if AD and time.time()-T0 < AD: c.set_source_rgb(1, .8, 0); c.rectangle(60, 650, 300, 3); c.fill()
 d.connect('draw', draw); fps and GLib.timeout_add(1000//fps, lambda: d.queue_draw() or True); a.show_all(); Gtk.main()
 P
 sleep .8; }
 order() { for i in $(xprop -root _NET_CLIENT_LIST_STACKING | grep -o '0x[0-9a-f]*'); do xprop -id $i WM_CLASS | cut -d'"' -f4; done | paste -sd' '; }
 [ "$PART" = show ] || {
 echo "=== no browser"; python3 -W ignore "$V/video-check" | sed -n 2p
-win Opera 0 0 1280 700 25; win Newelle 0 0 640 700 0; win Term 640 0 640 700 0
+touch $XDG_RUNTIME_DIR/poco-play -d '18 seconds ago'; AD=${AD:-16} win Opera 0 0 1280 700 25; win Newelle 0 0 640 700 0; win Term 640 0 640 700 0
 echo "=== covered video"; B=$(order); python3 -W ignore "$V/video-check"; echo "before: $B"; echo "after:  $(order)"
 }
 cat > /tmp/vc/s.sh <<'S'
