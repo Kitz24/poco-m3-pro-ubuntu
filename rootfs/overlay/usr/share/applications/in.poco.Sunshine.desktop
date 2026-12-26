@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Sunshine
+Comment=Show the TV desktop on a TV with the Moonlight app
+Exec=/usr/lib/poco/sunshine-app
+Icon=dev.lizardbyte.app.Sunshine
+Categories=Utility;Network;
+Keywords=moonlight;TV;stream;screen;
+X-Purism-FormFactor=Workstation;Mobile;
+StartupNotify=true

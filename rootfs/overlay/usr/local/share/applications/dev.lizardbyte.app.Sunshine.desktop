@@ -1,0 +1,6 @@
+[Desktop Entry]
+# hides Sunshine's own icon: it would start a second copy without our settings. Use in.poco.Sunshine
+Type=Application
+Name=Sunshine
+Exec=/usr/lib/poco/sunshine-app
+NoDisplay=true

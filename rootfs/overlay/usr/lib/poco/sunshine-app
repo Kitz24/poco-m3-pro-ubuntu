@@ -1,0 +1,51 @@
+#!/usr/bin/python3
+"""Sunshine on/off, whether the TV is watching, and connecting a new TV."""
+import os, subprocess, threading, gi
+gi.require_version('Gtk', '4.0'); gi.require_version('Adw', '1')
+from gi.repository import Gtk, Adw, Gio, GLib
+UNIT = 'poco-moonlight.service'; DESK = 'poco-vnc-desktop.service'; FLAG = os.path.join(GLib.get_user_runtime_dir(), 'poco-moonlight')
+def out(*c): return subprocess.run(c, capture_output=True, text=True).stdout
+def address():
+    for l in out('ip', '-4', '-o', 'addr', 'show', 'scope', 'global').splitlines():
+        f = l.split()
+        if f[1].startswith(('wl', 'en', 'eth', 'usb')): return f[3].split('/')[0]
+    return None
+class App(Adw.Application):
+    def __init__(self): super().__init__(application_id='in.poco.Sunshine'); self.busy = False
+    def do_activate(self):
+        if self.get_active_window(): return self.get_active_window().present()
+        self.toasts = Adw.ToastOverlay(); page = Adw.PreferencesPage(); self.toasts.set_child(page)
+        g = Adw.PreferencesGroup(); page.add(g)
+        self.sw = Adw.SwitchRow(title='Send to TV', subtitle='Also starts by itself with the phone'); self.sw.connect('notify::active', self.toggled); g.add(self.sw)
+        self.state = Adw.ActionRow(title='Now'); self.addr = Adw.ActionRow(title='Address of this phone')
+        for r in (self.state, self.addr): r.add_css_class('property'); g.add(r)
+        g = Adw.PreferencesGroup(title='Watch on the TV', description='Open Moonlight on the TV, choose this phone, then “TV desktop”. The TV must be on the same Wi-Fi or router.'); page.add(g)
+        g = Adw.PreferencesGroup(title='Connect a new TV', description='Moonlight on the TV shows 4 digits the first time. Enter them here while they are shown.'); page.add(g)
+        self.pin = Adw.EntryRow(title='4 digits', input_purpose=Gtk.InputPurpose.DIGITS, show_apply_button=True); self.pin.connect('apply', self.pair); g.add(self.pin)
+        v = Adw.ToolbarView(content=self.toasts); v.add_top_bar(Adw.HeaderBar())
+        Adw.ApplicationWindow(application=self, title='Sunshine', content=v, default_width=360, default_height=640).present()
+        self.refresh(); GLib.timeout_add_seconds(2, self.refresh)
+    def tell(self, t): self.toasts.add_toast(Adw.Toast(title=t, timeout=5)); return False
+    def refresh(self):
+        on = out('systemctl', '--user', 'is-active', UNIT).strip() in ('active', 'activating')
+        s = 'Off' if not on else 'A TV is connected' if os.path.exists(FLAG) else 'Ready, no TV connected'
+        for r, t in ((self.state, s), (self.addr, address() or 'Not connected to Wi-Fi')):
+            if r.get_subtitle() != t: r.set_subtitle(t)
+        self.busy = True; self.sw.set_active(on); self.busy = False; self.pin.set_sensitive(on); return True
+    def toggled(self, s, _p):
+        if self.busy: return
+        on = s.get_active(); r = subprocess.run(['systemctl', '--user', 'enable' if on else 'disable', '--now', *([DESK] if on else []), UNIT], capture_output=True, text=True)
+        if r.returncode: self.tell('Could not start it' if on else 'Could not stop it')
+        self.refresh()
+    def pair(self, e):
+        p = e.get_text().strip(); e.set_sensitive(False)
+        def run():
+            try: r = subprocess.run(['/usr/lib/poco/moonlight-pair', p], capture_output=True, text=True, timeout=30); t = (r.stdout.strip().splitlines() or ['That did not work'])[-1]; ok = not r.returncode
+            except subprocess.TimeoutExpired: t = 'No answer, try again'; ok = False
+            GLib.idle_add(done, t, ok)
+        def done(t, ok):
+            e.set_sensitive(True)
+            if ok: e.set_text('')
+            return self.tell(t)
+        threading.Thread(target=run, daemon=True).start()
+App().run()

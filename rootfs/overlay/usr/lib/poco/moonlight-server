@@ -5,4 +5,6 @@ C="${XDG_CONFIG_HOME:-$HOME/.config}/sunshine"; K="$C/poco-login"; umask 077; mk
 for _ in $(seq 60); do xdpyinfo >/dev/null 2>&1 && break; sleep .5; done
 # a login for its settings page (only reachable from the phone itself), used by moonlight-pair
 [ -s "$K" ] || { P=$(openssl rand -hex 16); sunshine --creds poco "$P" >/dev/null && echo "poco:$P" > "$K"; }
+# the arrow buttons of the TV remote arrive as a game controller: up/down scroll
+/usr/lib/poco/remote-scroll -v &
 exec sunshine /usr/share/poco/moonlight/sunshine.conf

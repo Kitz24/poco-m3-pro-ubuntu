@@ -23,7 +23,7 @@ class App(Adw.Application):
         self.toasts = Adw.ToastOverlay(); page = Adw.PreferencesPage(); self.toasts.set_child(page)
         g = Adw.PreferencesGroup(title='Turn on'); page.add(g); self.sw = {}
         for m, title, sub in MODES:
-            s = Adw.SwitchRow(title=title, subtitle=sub); s.connect('notify::active', self.toggled, m); g.add(s); self.sw[m] = s
+            s = Adw.SwitchRow(title=title, subtitle='Sunshine shows this one, keep it on. Closed for VNC apps' if m == 'desktop' and os.path.exists(os.path.join(GLib.get_user_config_dir(), 'poco-vnc-closed')) else sub); s.connect('notify::active', self.toggled, m); g.add(s); self.sw[m] = s
         g = Adw.PreferencesGroup(title='Connect with', description='From a device on the same Wi-Fi.' + (' The big-screen desktop needs no username or password, only the phone screen does.' if os.path.exists(os.path.join(GLib.get_user_config_dir(), 'poco-vnc-open')) else '')); page.add(g); self.rows = {}
         for k in ('Address', 'Username', 'Password'):
             r = Adw.ActionRow(title=k); r.add_css_class('property'); r.set_subtitle_selectable(True)

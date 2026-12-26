@@ -1,0 +1,2 @@
+# Sunshine makes a virtual controller for the buttons of the TV remote. Only uhid: with uinput it would move Phosh's mouse
+KERNEL=="uhid", GROUP="input", MODE="0660"
