@@ -1,31 +1,12 @@
 #!/usr/bin/python3 -Wignore
-"""Why is video on the TV choppy? Measures for 8 seconds while a video plays: how many pictures the phone draws, how many reach the TV, and what is busy."""
-import atexit, glob, json, os, re, socket, struct, subprocess, sys, threading, time
+"""Why is video on the TV choppy? Measures for 8 seconds while a video plays: how many pictures the phone draws and what is busy.
+The TV gets the picture through Moonlight; what arrives there cannot be measured from the phone."""
+import atexit, glob, json, os, re, subprocess, sys, time
 import gi; gi.require_version('Gdk', '3.0')
 from gi.repository import Gdk
 def run(*a): return subprocess.run(a, capture_output=True, text=True).stdout
 def say(k, t): print(f'  {k:<8} {t}')
 again = '--again' in sys.argv; SEC = 8; root = Gdk.get_default_root_window(); W, H = root.get_width(), root.get_height()
-def link():      # connections of the TV desktop, asked from the kernel: {(address, port): (bytes sent, bytes sent again, delay ms)}
-    q = struct.pack('=BBBBI', socket.AF_INET, 6, 2, 0, 1 << 1)+bytes(48); R = {}
-    for fam in (socket.AF_INET, socket.AF_INET6):
-        with socket.socket(socket.AF_NETLINK, socket.SOCK_RAW, 4) as k:
-            k.settimeout(1); k.send(struct.pack('=IHHII', 72, 20, 0x301, 1, 0)+bytes([fam])+q[1:]); end = False
-            while not end:
-                b = k.recv(65536); o = 0
-                while o < len(b):
-                    n, t = struct.unpack_from('=IH', b, o)
-                    if t in (2, 3): end = True; break
-                    m = b[o+16:o+n]; sp, dp = struct.unpack_from('>HH', m, 4)
-                    if sp == 5900:
-                        a = socket.inet_ntop(socket.AF_INET6, m[24:40]).replace('::ffff:', '') if m[0] == socket.AF_INET6 else socket.inet_ntoa(m[24:28]); x = 72
-                        while x+4 <= len(m):
-                            l, ty = struct.unpack_from('=HH', m, x)
-                            if l < 4: break
-                            if ty == 2 and l >= 220: T = m[x+4:x+l]; R[a, dp] = (struct.unpack_from('=Q', T, 200)[0], struct.unpack_from('=Q', T, 208)[0], struct.unpack_from('=I', T, 68)[0]/1000)
-                            x += (l+3) & ~3
-                    o += (n+3) & ~3
-    return R
 def swaps(): t = open('/proc/vmstat').read(); return int(re.search(r'pswpin (\d+)', t)[1])
 def cpu():
     r = {}
@@ -72,16 +53,18 @@ if browser and not again:
             print('VIDEO'); say('UNKNOWN', 'A long advert is still playing. Adverts ignore the chosen quality and are much heavier for the phone than the video itself, so this was not measured.')
             say('DO THIS', 'Click Skip in the video, then run this again.'); print('BOTTLENECK: not measured, only an advert was playing.'); sys.exit(1)
         time.sleep(4)
-ping = subprocess.Popen(['ping', '-q', '-i', '.2', '-c', str(SEC*5-4), next(iter(link()), ('192.168.1.1',))[0]], stdout=subprocess.PIPE, text=True)
-L = []; stop = False
-def watch():
-    while not stop: L.append((time.monotonic(), link())); time.sleep(.006)
-w = threading.Thread(target=watch); w.start(); s0 = swaps(); c0, t0 = cpu(), total(); a = time.monotonic(); old = look(); drawn = []; moved = [0]*len(spots)
+watching = os.path.exists(os.path.join(os.environ.get('XDG_RUNTIME_DIR', f'/run/user/{os.getuid()}'), 'poco-moonlight'))
+route = run('ip', '-4', 'route', 'show', 'default').split(); router, net = (route[2], route[4]) if len(route) > 4 else (None, 'wlan0')
+def sentbytes():
+    try: return int(open(f'/sys/class/net/{net}/statistics/tx_bytes').read())
+    except OSError: return 0
+ping = subprocess.Popen(['ping', '-q', '-i', '.2', '-c', str(SEC*5-4), router or '192.168.1.1'], stdout=subprocess.PIPE, text=True)
+s0 = swaps(); c0, t0 = cpu(), total(); tx0 = sentbytes(); a = time.monotonic(); old = look(); drawn = []; moved = [0]*len(spots)
 while time.monotonic()-a < SEC:
     time.sleep(.008); new = look(); ch = [x != y for x, y in zip(old, new)]
     if any(ch): drawn.append(time.monotonic()); moved = [m+c for m, c in zip(moved, ch)]
     old = new
-T = time.monotonic()-a; stop = True; w.join(); c1, t1 = cpu(), total(); swap = (swaps()-s0)/T*4096/1e6; l1 = L[-1][1]; fps = len(drawn)/T; gaps = sorted(y-x for x, y in zip(drawn, drawn[1:]))
+T = time.monotonic()-a; c1, t1 = cpu(), total(); swap = (swaps()-s0)/T*4096/1e6; mbit = (sentbytes()-tx0)*8/T/1e6; fps = len(drawn)/T; gaps = sorted(y-x for x, y in zip(drawn, drawn[1:]))
 if not again and 3 <= fps < 20 and gaps and gaps[-1] > 1: ping.wait(); os.execv(sys.argv[0], [sys.argv[0], '--again'])      # just starting or loading: only a second look counts
 print('VIDEO (measured for 8 seconds)')
 if fps < 3:
@@ -90,34 +73,26 @@ if fps < 3:
     else: say('PROBLEM', 'The browser is open but no video is running in it (paused, still loading, or another tab).')
     say('DO THIS', 'Click play in the video and run this again. Or start one with much movement and measure, in one command: /usr/lib/poco/play big buck bunny; /usr/lib/poco/doctor video'); sys.exit(1)
 tick = os.sysconf('SC_CLK_TCK'); use = {n: 100*(c1[n]-c0.get(n, 0))/tick/T for n in c1}; busy = 100-100*(t1[1]-t0[1])/max(1, t1[0]-t0[0])
-web = sum(v for n, v in use.items() if re.match(r'opera|epiphany|WebKit|chrom|firefox', n)); vnc = use.get('Xtigervnc', 0)
-say('INFO', f'the phone draws {fps:.0f} pictures/s (a film has 24, most videos 25 to 30), longest stop {1000*gaps[-1] if gaps else 0:.0f} ms')
-sent = None
-if l1 and next(iter(l1)) in L[0][1]:
-    k = next(iter(l1)); v = [(t, x[k][0]) for t, x in L if k in x]; pics = []; quiet = 1      # a picture = data after a short silence
-    for (ta, ba), (tb, bb) in zip(v, v[1:]):
-        if bb > ba: pics.append(bb-ba) if quiet else pics.__setitem__(-1, pics[-1]+bb-ba); quiet = 0
-        else: quiet = 1
-    big = [x for x in pics if x > 1500]; sent = len(big)/T; say('INFO', f'the TV gets {sent:.0f} pictures/s, {(v[-1][1]-v[0][1])*8/T/1e6:.1f} Mbit/s, about {sum(big)/max(1, len(big))/1000:.0f} kB a picture')
-say('INFO', f'processor {busy:.0f}% busy in total. Browser {web:.0f}%, sending to the TV {vnc:.0f}% (100% = one of 8 cores)')
-p = ping.communicate()[0]; m = re.search(r'= [\d.]+/([\d.]+)/([\d.]+)', p); avg, worst = (float(m[1]), float(m[2])) if m else (999, 999); say('INFO', f'Wi-Fi delay to the TV {avg:.0f} ms, worst {worst:.0f} ms')
+web = sum(v for n, v in use.items() if re.match(r'opera|epiphany|WebKit|chrom|firefox', n)); sender = use.get('sunshine', 0)
+say('INFO', f'the phone draws {fps:.0f} pictures/s (a film has 24, most videos 25 to 30, Moonlight passes on at most 30), longest stop {1000*gaps[-1] if gaps else 0:.0f} ms')
+say('INFO', f'processor {busy:.0f}% busy in total. Browser {web:.0f}%, Moonlight {sender:.0f}% (100% = one of 8 cores)')
+if watching: say('INFO', f'the TV is connected, the phone sends {mbit:.1f} Mbit/s over Wi-Fi')
+else: say('INFO', 'the TV is NOT connected: only the phone was measured, without the extra work of sending to the TV')
+p = ping.communicate()[0]; m = re.search(r'= [\d.]+/([\d.]+)/([\d.]+)', p); avg, worst = (float(m[1]), float(m[2])) if m else (999, 999); say('INFO', f'Wi-Fi delay to the router {avg:.0f} ms, worst {worst:.0f} ms')
 free = int(re.search(r'MemAvailable:\s+(\d+)', open('/proc/meminfo').read())[1])//1024; say('INFO', f'{free} MB of memory available, {swap:.1f} MB/s come back from the slow swap')
 hot = max([int(open(f).read()) for f in glob.glob('/sys/class/thermal/thermal_zone*/temp') if os.access(f, os.R_OK)] or [0])//1000
 share = sum(moved)/len(spots)/max(1, len(drawn)); say('INFO', f'{100*share:.0f}% of the picture changes each time')      # a film: nearly all of it, a cartoon with a still background: little
 calm = fps < 20 and web < 250      # overloaded by 1080p60: 416 to 433%. The same film at 480p: about 100%, and slow scenes draw only 14 pictures/s without any problem
 if calm and time.time()-START < 50: print('Too little movement in this scene, looking again ...', flush=True); ping.poll(); time.sleep(12); os.execv(sys.argv[0], [sys.argv[0], '--again'])
 print('WHY'); n = 0
-if len(l1) > 1: n += 1; say('PROBLEM', f'{len(l1)} viewers are connected, the phone sends everything to each.'); say('DO THIS', 'Close the VNC app on the other devices.')
 if 'Discovering: yes' in run('timeout', '3', 'bluetoothctl', 'show'): n += 1; say('PROBLEM', 'The phone searches for Bluetooth devices, that disturbs Wi-Fi.'); say('DO THIS', 'Run: /usr/lib/poco/doctor slow')
 if avg > 60: n += 1; say('PROBLEM', f'Wi-Fi is slow or disturbed ({avg:.0f} ms, up to 40 is normal during a video).'); say('DO THIS', 'Move the phone closer to the router. Stop big downloads.')      # sending a video already makes it 20 to 40 ms on 2.4 GHz
 if free < 350 or swap > 8: n += 1; say('PROBLEM', 'Memory is nearly full, the phone keeps shuffling it around.'); say('DO THIS', 'Close browser tabs and apps that are not needed.')
 if hot > 80: n += 1; say('PROBLEM', f'The phone is hot ({hot} °C) and slows down.'); say('DO THIS', 'Let it cool down, take it out of the case.')
 if calm: n += 1; say('UNKNOWN', f'Only {fps:.0f} pictures/s, but the phone is not overloaded (browser {web:.0f}%, trouble starts at about 300%). So the video itself moves little right now (a drawing, a slow scene) or is still loading. This does not prove that it is choppy.'); say('DO THIS', 'Run this again during a scene with much movement. Test film: /usr/lib/poco/play big buck bunny; /usr/lib/poco/doctor video')
 elif fps < 20: n += 1; say('PROBLEM', f'The phone itself does not manage the video: only {fps:.0f} pictures/s. It has no video chip support, the processor does everything.'); say('DO THIS', 'In the YouTube player: gear, Quality, 480p (or 360p). YouTube remembers it. More is useless here, the desktop is only 1280x720.')
-if not calm and fps >= 15 and sent is not None and sent < min(fps, 24)*.85:
-    n += 1; say('PROBLEM', f'The phone draws {fps:.0f} pictures/s but only {sent:.0f} reach the TV. The pictures are too big for the way to the TV (2.4 GHz Wi-Fi, then unpacking in the VNC app): measured, 43 kB each gives 27 pictures/s, 150 kB each only 10.')
-    say('DO THIS', f'Best: the cast button in the YouTube player (the TV then plays the video itself). Or a lower picture quality in the settings of the VNC app on the TV, a smaller video instead of full screen, or a smaller desktop: /usr/lib/poco/vnc-size 960x540 (closes all apps, ask first){"" if W > 960 else ". It is already small: restart the TV or its VNC app"}.')
-if not n: say('OK', 'Nothing wrong was found: the pictures reach the TV in time.')
-tv = not calm and fps >= 15 and sent is not None and sent < min(fps, 24)*.85
-print('BOTTLENECK:', f'not clear, this video moves too little to tell. The phone is not overloaded.' if calm else f'the phone. Its processor manages only {fps:.0f} pictures/s at this quality.' if fps < 20
-      else f'the way to the TV: 2.4 GHz Wi-Fi first, then the VNC app on the TV. The processor of the phone is fine ({fps:.0f} pictures/s), only {sent:.0f} arrive.' if tv else 'none found, the video should look smooth.')
+full = not calm and fps >= 20 and busy > 85
+if full: n += 1; say('PROBLEM', f'The processor is nearly full ({busy:.0f}%), so sending to the TV can fall behind.'); say('DO THIS', 'In the YouTube player: gear, Quality, 480p. Close apps and tabs that are not needed.')
+if not n: say('OK', 'Nothing wrong was found on the phone. If the picture still stutters on the TV, the statistics in the settings of Moonlight on the TV show what arrives there.')
+print('BOTTLENECK:', 'not clear, this video moves too little to tell. The phone is not overloaded.' if calm else f'the phone. Its processor manages only {fps:.0f} pictures/s at this quality.' if fps < 20
+      else 'the phone. Its processor is nearly full.' if full else 'Wi-Fi.' if avg > 60 else f'none found on the phone ({fps:.0f} pictures/s).')

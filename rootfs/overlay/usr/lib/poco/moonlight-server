@@ -7,6 +7,10 @@ for _ in $(seq 60); do xdpyinfo >/dev/null 2>&1 && break; sleep .5; done
 [ -s "$K" ] || { P=$(openssl rand -hex 16); sunshine --creds poco "$P" >/dev/null && echo "poco:$P" > "$K"; }
 # the arrow buttons of the TV remote arrive as a game controller: up/down scroll
 /usr/lib/poco/remote-scroll -v &
+# $XDG_RUNTIME_DIR/poco-moonlight is there exactly while a TV watches (doctor, screen-watch and the app look for it)
+journalctl --user -f -n 0 -o cat -u poco-moonlight | while read -r l; do case "$l" in
+  *"CLIENT CONNECTED") touch "$XDG_RUNTIME_DIR/poco-moonlight" ;;
+  *"CLIENT DISCONNECTED") rm -f "$XDG_RUNTIME_DIR/poco-moonlight" ;; esac; done &
 # the copy from sunshine-patch does not end the stream because of one bad message
 B=/usr/local/lib/poco/sunshine; [ -x $B ] || B=sunshine
 exec $B /usr/share/poco/moonlight/sunshine.conf

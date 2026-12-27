@@ -25,7 +25,7 @@ no chroot, no container. Installed on the phone on 2026-12-25.
 | Clock, restart | works | power-off is written but **not tested** |
 | Buttons, rotation sensor | works | upright confirmed in Phosh, other sides not yet |
 | On-screen keyboard | works | typed the login password with it |
-| VNC | works | an app on the home screen: a separate 1280x720 XFCE desktop (port 5900) or the phone's own screen (5901) |
+| TV as screen | works | a separate 1280x720 XFCE desktop, picture and sound to the TV through the Moonlight app (Sunshine on the phone). VNC is closed |
 | Docker, snaps, AppArmor | works | hello-world, a web server with port mapping and limits, one snap |
 | Microphone | works (main microphone, tested with a beep from the speaker) | needs `mic_type=3`, set in `/etc/modprobe.d/poco.conf` |
 | Sleep, camera, headphones, flashlight, vibration, 90 Hz, USB adapters | not working or not tested | see [docs/CONTINUE.md](docs/CONTINUE.md) |

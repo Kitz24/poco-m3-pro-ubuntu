@@ -28,7 +28,7 @@ Add a line here whenever something is changed by hand. Files in `rootfs/overlay/
 - `/etc/vsftpd.conf`: `write_enable=YES`, `local_umask=022` (original: `/var/lib/poco/vsftpd.conf.orig`). Port 21, `krishna` with the phone's password, no guests.
 - `/usr/local/share/applications/com.google.Chrome.desktop` hides Chrome's second launcher, `dev.lizardbyte.app.Sunshine.desktop` hides Sunshine's own icon.
 - `~/.config/poco-*` files are switches: `vnc-open` (no VNC password), `vnc-closed` (VNC only from the phone itself), `vnc-size`, `assistant` (our Newelle settings were applied).
-- User services switched on: `poco-vnc-desktop`, `poco-moonlight`, `poco-tv-sound`. `poco-vnc-phone` is off.
+- User services switched on: `poco-vnc-desktop`, `poco-moonlight`. `poco-vnc-phone` is off.
 - `~/.config/autostart/org.kde.kdeconnect.daemon.desktop` (TV desktop only), `~/.config/mimeapps.list` (.exe opens with Wine, PDF with Chrome).
 - TV desktop, made by hand: buttons for Opera, terminal and Chrome in the bottom bar; icons for KDE Connect, WinRAR and "TV files" (an FTP address, see `docs/LOCAL.md`); link `~/SD card`.
 - `~/AGENTS.md`: the assistant's notes plus its own "Learned" section. `tools/poco notes` keeps that section.

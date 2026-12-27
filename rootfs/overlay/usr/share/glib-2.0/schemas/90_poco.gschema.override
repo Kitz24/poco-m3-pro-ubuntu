@@ -6,7 +6,7 @@ require-unlock=false
 sleep-inactive-ac-type='nothing'
 sleep-inactive-battery-type='nothing'
 [sm.puri.phosh]
-favorites=['in.poco.Sunshine.desktop', 'in.poco.Vnc.desktop', 'org.gnome.Epiphany.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Settings.desktop']
+favorites=['in.poco.Sunshine.desktop', 'org.gnome.Epiphany.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Settings.desktop']
 # on-screen keyboard of the TV desktop: along the bottom, over the windows (they keep their size, the typing bar shows the text)
 [org.onboard]
 theme='/usr/share/onboard/themes/Nightshade.theme'

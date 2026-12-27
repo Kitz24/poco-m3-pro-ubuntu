@@ -1,9 +1,0 @@
-[Unit]
-Description=Keeps the volume of AirPlay TVs and speakers
-PartOf=poco-tv-sound.service
-After=poco-tv-sound.service
-
-[Service]
-ExecStart=/usr/lib/poco/tv-volume
-Restart=always
-RestartSec=5
