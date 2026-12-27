@@ -1,0 +1,238 @@
+diff --git i/drivers/power/supply/mt6360_charger.c w/drivers/power/supply/mt6360_charger.c
+index aab5ddc4a..b78926709 100644
+--- i/drivers/power/supply/mt6360_charger.c
++++ w/drivers/power/supply/mt6360_charger.c
+@@ -26,10 +26,12 @@
+ #define MT6360_PMU_CHG_CTRL8	0x318
+ #define MT6360_PMU_CHG_CTRL9	0x319
+ #define MT6360_PMU_CHG_CTRL10	0x31A
++#define MT6360_PMU_CHG_CTRL12	0x31C
+ #define MT6360_PMU_DEVICE_TYPE	0x322
+ #define MT6360_PMU_USB_STATUS1	0x327
+ #define MT6360_PMU_CHG_STAT	0x34A
+ #define MT6360_PMU_CHG_CTRL19	0x361
++#define MT6360_PMU_CHG_STAT4	0x3E3
+ #define MT6360_PMU_FOD_STAT	0x3E7
+ 
+ /* MT6360_PMU_CHG_CTRL1 */
+@@ -40,6 +42,7 @@
+ /* MT6360_PMU_CHG_CTRL2 */
+ #define MT6360_IINLMTSEL_SHFT	(2)
+ #define MT6360_IINLMTSEL_MASK	GENMASK(3, 2)
++#define MT6360_CHG_EN_MASK	BIT(0)
+ /* MT6360_PMU_CHG_CTRL3 */
+ #define MT6360_IAICR_SHFT	(2)
+ #define MT6360_IAICR_MASK	GENMASK(7, 2)
+@@ -63,6 +66,9 @@
+ #define MT6360_IEOC_MASK	GENMASK(7, 4)
+ /* MT6360_PMU_CHG_CTRL10 */
+ #define MT6360_OTG_OC_MASK	GENMASK(3, 0)
++/* MT6360_PMU_CHG_CTRL12 */
++#define MT6360_WT_FC_SHFT	(5)
++#define MT6360_WT_FC_MASK	GENMASK(7, 5)
+ /* MT6360_PMU_DEVICE_TYPE */
+ #define MT6360_USBCHGEN_MASK	BIT(7)
+ /* MT6360_PMU_USB_STATUS1 */
+@@ -75,6 +81,8 @@
+ /* MT6360_PMU_CHG_CTRL19 */
+ #define MT6360_VINOVP_SHFT	(5)
+ #define MT6360_VINOVP_MASK	GENMASK(6, 5)
++/* MT6360_PMU_CHG_STAT4 */
++#define MT6360_CHG_TMR_MASK	BIT(3)
+ /* MT6360_PMU_FOD_STAT */
+ #define MT6360_CHRDET_EXT_MASK	BIT(4)
+ 
+@@ -122,6 +130,13 @@ static const struct linear_range mt6360_chg_range[MT6360_RANGE_MAX] = {
+ 	LINEAR_RANGE_IDX(MT6360_RANGE_IEOC, 100000, 0, 0x0F, 50000),
+ };
+ 
++/* The chip stops charging after this time and reports a fault, until charging is switched off and on again */
++static const u8 mt6360_safety_timer_hours[] = { 4, 6, 8, 10, 12, 14, 16, 20 };
++
++static int safety_timer_hours;
++module_param(safety_timer_hours, int, 0444);
++MODULE_PARM_DESC(safety_timer_hours, "Longest charging time: 4, 6, 8, 10, 12, 14, 16 or 20 hours (0 = leave the chip's setting)");
++
+ struct mt6360_chg_info {
+ 	struct device *dev;
+ 	struct regmap *regmap;
+@@ -211,12 +226,71 @@ static int mt6360_charger_get_status(struct mt6360_chg_info *mci,
+ 		status = POWER_SUPPLY_STATUS_FULL;
+ 		break;
+ 	default:
+-		ret = -EIO;
++		/* Charge fault, see mt6360_charger_get_health() for the reason */
++		status = POWER_SUPPLY_STATUS_NOT_CHARGING;
++		break;
+ 	}
+ out:
+-	if (!ret)
+-		val->intval = status;
+-	return ret;
++	val->intval = status;
++	return 0;
++}
++
++static int mt6360_charger_get_health(struct mt6360_chg_info *mci,
++				     union power_supply_propval *val)
++{
++	unsigned int stat, stat4;
++	int ret;
++
++	ret = regmap_read(mci->regmap, MT6360_PMU_CHG_STAT, &stat);
++	if (ret < 0)
++		return ret;
++	if ((stat & MT6360_CHG_STAT_MASK) != MT6360_CHG_STAT_MASK) {
++		val->intval = POWER_SUPPLY_HEALTH_GOOD;
++		return 0;
++	}
++
++	ret = regmap_read(mci->regmap, MT6360_PMU_CHG_STAT4, &stat4);
++	if (ret < 0)
++		return ret;
++	val->intval = (stat4 & MT6360_CHG_TMR_MASK) ?
++		      POWER_SUPPLY_HEALTH_SAFETY_TIMER_EXPIRE :
++		      POWER_SUPPLY_HEALTH_UNSPEC_FAILURE;
++	return 0;
++}
++
++static int mt6360_charger_get_behaviour(struct mt6360_chg_info *mci,
++					union power_supply_propval *val)
++{
++	unsigned int regval;
++	int ret;
++
++	ret = regmap_read(mci->regmap, MT6360_PMU_CHG_CTRL2, &regval);
++	if (ret < 0)
++		return ret;
++	val->intval = (regval & MT6360_CHG_EN_MASK) ?
++		      POWER_SUPPLY_CHARGE_BEHAVIOUR_AUTO :
++		      POWER_SUPPLY_CHARGE_BEHAVIOUR_INHIBIT_CHARGE;
++	return 0;
++}
++
++/* Only the current into the battery stops: the phone keeps running from the cable */
++static int mt6360_charger_set_behaviour(struct mt6360_chg_info *mci,
++					const union power_supply_propval *val)
++{
++	unsigned int en;
++
++	switch (val->intval) {
++	case POWER_SUPPLY_CHARGE_BEHAVIOUR_AUTO:
++		en = MT6360_CHG_EN_MASK;
++		break;
++	case POWER_SUPPLY_CHARGE_BEHAVIOUR_INHIBIT_CHARGE:
++		en = 0;
++		break;
++	default:
++		return -EINVAL;
++	}
++	return regmap_update_bits(mci->regmap, MT6360_PMU_CHG_CTRL2,
++				  MT6360_CHG_EN_MASK, en);
+ }
+ 
+ static int mt6360_charger_get_charge_type(struct mt6360_chg_info *mci,
+@@ -418,7 +492,7 @@ static int mt6360_charger_set_mivr(struct mt6360_chg_info *mci,
+ 
+ 	linear_range_get_selector_within(&mt6360_chg_range[MT6360_RANGE_VMIVR], val->intval, &sel);
+ 	return regmap_update_bits(mci->regmap,
+-				  MT6360_PMU_CHG_CTRL3,
++				  MT6360_PMU_CHG_CTRL6,
+ 				  MT6360_VMIVR_MASK,
+ 				  sel << MT6360_VMIVR_SHFT);
+ }
+@@ -461,6 +535,12 @@ static int mt6360_charger_get_property(struct power_supply *psy,
+ 	case POWER_SUPPLY_PROP_STATUS:
+ 		ret = mt6360_charger_get_status(mci, val);
+ 		break;
++	case POWER_SUPPLY_PROP_HEALTH:
++		ret = mt6360_charger_get_health(mci, val);
++		break;
++	case POWER_SUPPLY_PROP_CHARGE_BEHAVIOUR:
++		ret = mt6360_charger_get_behaviour(mci, val);
++		break;
+ 	case POWER_SUPPLY_PROP_CHARGE_TYPE:
+ 		ret = mt6360_charger_get_charge_type(mci, val);
+ 		break;
+@@ -508,6 +588,9 @@ static int mt6360_charger_set_property(struct power_supply *psy,
+ 	case POWER_SUPPLY_PROP_ONLINE:
+ 		ret = mt6360_charger_set_online(mci, val);
+ 		break;
++	case POWER_SUPPLY_PROP_CHARGE_BEHAVIOUR:
++		ret = mt6360_charger_set_behaviour(mci, val);
++		break;
+ 	case POWER_SUPPLY_PROP_CONSTANT_CHARGE_CURRENT:
+ 		ret = mt6360_charger_set_ichg(mci, val);
+ 		break;
+@@ -537,9 +620,10 @@ static int mt6360_charger_property_is_writeable(struct power_supply *psy,
+ {
+ 	struct mt6360_chg_info *mci = power_supply_get_drvdata(psy);
+ 
+-	/* The battery temperature is unknown here: only the input limit may change, see mt6360_charger_set_aicr() */
++	/* The bootloader's limits stay: only the input limit (see mt6360_charger_set_aicr()) and the pause switch may change */
+ 	if (device_property_read_bool(mci->dev, "richtek,keep-boot-config"))
+-		return psp == POWER_SUPPLY_PROP_INPUT_CURRENT_LIMIT;
++		return psp == POWER_SUPPLY_PROP_INPUT_CURRENT_LIMIT ||
++		       psp == POWER_SUPPLY_PROP_CHARGE_BEHAVIOUR;
+ 
+ 	switch (psp) {
+ 	case POWER_SUPPLY_PROP_ONLINE:
+@@ -549,6 +633,7 @@ static int mt6360_charger_property_is_writeable(struct power_supply *psy,
+ 	case POWER_SUPPLY_PROP_INPUT_VOLTAGE_LIMIT:
+ 	case POWER_SUPPLY_PROP_PRECHARGE_CURRENT:
+ 	case POWER_SUPPLY_PROP_CHARGE_TERM_CURRENT:
++	case POWER_SUPPLY_PROP_CHARGE_BEHAVIOUR:
+ 		return 1;
+ 	default:
+ 		return 0;
+@@ -558,6 +643,8 @@ static int mt6360_charger_property_is_writeable(struct power_supply *psy,
+ static enum power_supply_property mt6360_charger_properties[] = {
+ 	POWER_SUPPLY_PROP_ONLINE,
+ 	POWER_SUPPLY_PROP_STATUS,
++	POWER_SUPPLY_PROP_HEALTH,
++	POWER_SUPPLY_PROP_CHARGE_BEHAVIOUR,
+ 	POWER_SUPPLY_PROP_CHARGE_TYPE,
+ 	POWER_SUPPLY_PROP_CONSTANT_CHARGE_CURRENT,
+ 	POWER_SUPPLY_PROP_CONSTANT_CHARGE_CURRENT_MAX,
+@@ -577,6 +664,8 @@ static const struct power_supply_desc mt6360_charger_desc = {
+ 	.get_property		= mt6360_charger_get_property,
+ 	.set_property		= mt6360_charger_set_property,
+ 	.property_is_writeable	= mt6360_charger_property_is_writeable,
++	.charge_behaviours	= BIT(POWER_SUPPLY_CHARGE_BEHAVIOUR_AUTO) |
++				  BIT(POWER_SUPPLY_CHARGE_BEHAVIOUR_INHIBIT_CHARGE),
+ 	.usb_types		= BIT(POWER_SUPPLY_USB_TYPE_SDP) |
+ 				  BIT(POWER_SUPPLY_USB_TYPE_CDP) |
+ 				  BIT(POWER_SUPPLY_USB_TYPE_DCP) |
+@@ -788,6 +877,21 @@ static int mt6360_chg_init_setting(struct mt6360_chg_info *mci)
+ 	return 0;
+ }
+ 
++static int mt6360_set_safety_timer(struct mt6360_chg_info *mci)
++{
++	int i;
++
++	if (!safety_timer_hours)
++		return 0;
++	for (i = 0; i < ARRAY_SIZE(mt6360_safety_timer_hours); i++)
++		if (mt6360_safety_timer_hours[i] == safety_timer_hours)
++			return regmap_update_bits(mci->regmap, MT6360_PMU_CHG_CTRL12,
++						  MT6360_WT_FC_MASK, i << MT6360_WT_FC_SHFT);
++	dev_warn(mci->dev, "safety_timer_hours=%d is not possible, keeping the chip's setting\n",
++		 safety_timer_hours);
++	return 0;
++}
++
+ static int mt6360_charger_probe(struct platform_device *pdev)
+ {
+ 	struct mt6360_chg_info *mci;
+@@ -821,6 +925,10 @@ static int mt6360_charger_probe(struct platform_device *pdev)
+ 			return dev_err_probe(&pdev->dev, ret, "Failed to initial setting\n");
+ 	}
+ 
++	ret = mt6360_set_safety_timer(mci);
++	if (ret)
++		return dev_err_probe(&pdev->dev, ret, "Failed to set the safety timer\n");
++
+ 	memcpy(&mci->psy_desc, &mt6360_charger_desc, sizeof(mci->psy_desc));
+ 	mci->psy_desc.name = dev_name(&pdev->dev);
+ 	if (device_property_read_bool(&pdev->dev, "richtek,report-mains"))

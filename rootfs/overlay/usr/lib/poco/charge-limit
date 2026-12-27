@@ -1,6 +1,6 @@
 #!/bin/sh
 # How much the phone may take from the cable: 1 A from a charger, 0.5 A from a computer. Runs at start and whenever a cable is plugged in or out.
-# The battery's own charging current stays at 0.5 A: Linux cannot read the battery temperature here. Off switch: touch /etc/poco-no-fast-input
+# The battery's own charging current stays at 0.5 A; charge-guard pauses it at 80 % or when the battery is hot. Off switch: touch /etc/poco-no-fast-input
 for C in /sys/class/power_supply/mt6360-chg*; do [ -w "$C/input_current_limit" ] || exit 0; done
 echo 500000 > "$C/input_current_limit"
 [ -e /etc/poco-no-fast-input ] && exit 0

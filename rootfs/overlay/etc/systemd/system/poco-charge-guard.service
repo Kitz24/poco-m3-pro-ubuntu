@@ -1,0 +1,11 @@
+[Unit]
+Description=POCO M3 Pro: stop charging at 80 % or when the battery is hot (/etc/poco/charging.conf)
+After=poco-hw.service
+StartLimitIntervalSec=0
+[Service]
+ExecStart=/usr/lib/poco/charge-guard
+ExecStopPost=/usr/lib/poco/charge-guard off
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=multi-user.target

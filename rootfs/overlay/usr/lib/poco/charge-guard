@@ -1,0 +1,68 @@
+#!/bin/sh
+# Pauses charging at a percentage, when the battery is too hot or cold, or when it cannot be measured (unless nearly empty).
+# Limits: /etc/poco/charging.conf, or charging.default next to this script if that file is wrong.
+# Look: journalctl -u poco-charge-guard   Off: systemctl disable --now poco-charge-guard (charges to full, no temperature check)
+PS=${POCO_PS:-/sys/class/power_supply}; CONF=${POCO_CONF:-/etc/poco/charging.conf}; EVERY=${POCO_EVERY:-30}
+IIO=${POCO_IIO:-/sys/bus/iio/devices}; DEFAULT=${POCO_DEFAULT:-${0%/*}/charging.default}
+BAT=$PS/battery; last=
+
+charger() { for C in "$PS"/mt6360-chg*; do [ -w "$C/charge_behaviour" ] && return 0; done; return 1; }
+say() { [ "$1" = "$last" ] || echo "$1"; last=$1; }
+num() { case ${1#-} in ''|*[!0-9]*|?????*|0?*) return 1;; esac; }
+value() { sed -n "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*\(-\{0,1\}[0-9]*\)[[:space:]]*\(#.*\)\{0,1\}\$/\1/p" "$F" 2>/dev/null | tail -n 1; }
+
+settings() {      # takes over the file $1 only if all of it makes sense
+    F=$1
+    a=$(value STOP_AT) b=$(value START_AT) c=$(value HOT_STOP) d=$(value HOT_START) e=$(value COLD_STOP) f=$(value COLD_START) g=$(value LOW) h=$(value LOW_MV)
+    for v in "$a" "$b" "$c" "$d" "$e" "$f" "$g" "$h"; do num "$v" || return 1; done
+    [ "$a" -le 100 ] && [ "$b" -ge 1 ] && [ "$b" -lt "$a" ] && [ "$c" -le 58 ] && [ "$d" -lt "$c" ] &&
+        [ "$e" -ge 0 ] && [ "$f" -gt "$e" ] && [ "$f" -lt "$d" ] &&
+        [ "$g" -ge 1 ] && [ "$g" -lt "$a" ] && [ "$h" -ge 3400 ] && [ "$h" -le 3900 ] || return 1
+    STOP=$a START=$b HOT=$c HOT_OK=$d COLD=$e COLD_OK=$f LOW=$g LOW_MV=$h
+}
+
+volts() {         # battery voltage in mV from the charger chip: works without the battery driver
+    for l in "$IIO"/*/in_voltage*_label; do
+        [ "$(cat "$l" 2>/dev/null)" = vbat ] || continue; l=${l%_label}
+        r=$(cat "${l}_raw" 2>/dev/null) s=$(cat "${l}_scale" 2>/dev/null) o=$(cat "${l}_offset" 2>/dev/null)
+        num "$r" && num "$s" && num "${o:-0}" && echo $(((r + ${o:-0}) * s / 1000)); return
+    done
+}
+
+empty() {         # nearly empty? Once charging, a bit further, so it does not flip all the time
+    more=0; [ "$NOW" = auto ] && more=1
+    num "$V" && [ "$V" -gt 2500 ] && [ "$V" -lt $((LOW_MV + more * 200)) ]
+}
+
+decide() {        # sets WANT (auto or inhibit-charge) and WHY
+    WANT=inhibit-charge
+    settings "$CONF" || { BAD=" ($CONF is wrong, using the last good limits)"
+        [ -n "$STOP" ] || settings "$DEFAULT" || { WHY="paused: no usable limits"; return; }; }
+    P=$(cat "$BAT/capacity" 2>/dev/null); T=$(cat "$BAT/temp" 2>/dev/null)     # T in tenths of a degree
+    V=$(volts)
+    if ! num "$P" || ! num "$T"; then
+        WHY="paused: cannot read the battery temperature or percentage"
+        if empty || { num "$P" && [ "$P" -le $((LOW + more * 10)) ]; }; then WANT=auto WHY="charging although the battery cannot be read: nearly empty"; fi
+        return
+    fi
+    if [ "$NOW" = auto ]; then hot=$HOT cold=$COLD full=$STOP; else hot=$HOT_OK cold=$COLD_OK full=$((START + 1)); fi
+    if   [ "$T" -ge $((hot * 10)) ]; then WHY="paused: battery hot, charging again below $HOT_OK C"
+    elif [ "$T" -le $((cold * 10)) ]; then WHY="paused: battery cold, charging again above $COLD_OK C"
+    elif [ "$P" -ge "$full" ] && ! empty; then WHY="paused: charged enough, charging again at $START %"
+    else WANT=auto WHY="charging allowed up to $STOP %"; fi
+}
+
+# after a crash the switch stays as it is; only switching the service off gives charging back
+[ "$1" = off ] && { [ "${SERVICE_RESULT:-success}" = success ] || exit 0;  charger && echo auto > "$C/charge_behaviour"; exit; }
+while :; do
+    if charger; then
+        BAD=; case $(cat "$C/charge_behaviour" 2>/dev/null) in *"[auto]"*) NOW=auto;; *) NOW=paused;; esac
+        decide; say "$WHY$BAD"
+        case $NOW$WANT in autoauto|pausedinhibit-charge) ;; *) echo "$WANT" > "$C/charge_behaviour" && echo "-> $WANT (${P:-?} %, $((${T:-0} / 10)) C)" || last=;; esac
+        # still allowed after 12 h (long games): the chip's timer has stopped it, a short pause starts it again
+        if [ "$NOW$WANT" = autoauto ] && num "$T" && [ "$(cat "$C/health" 2>/dev/null)" = "Safety timer expire" ]; then
+            echo inhibit-charge > "$C/charge_behaviour"; sleep "${POCO_PAUSE:-5}"; echo auto > "$C/charge_behaviour" && echo "the chip's time limit was reached, started again"
+        fi
+    else say "the charger has no pause switch"; fi
+    [ "$1" = once ] && exit; sleep "$EVERY"
+done

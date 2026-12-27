@@ -11,7 +11,7 @@ The approved scope is in [REQUIREMENTS.md](../REQUIREMENTS.md); the detailed dia
 4. Run `python3 tools/check-private.py` before every commit (`tools/poco commit` does it).
 5. Never read `/sys/kernel/debug` (`clk_summary`, `gpio`, `pinctrl`) on the running phone: the charging chip stopped answering until a restart.
 6. Never stop or restart `poco-vnc-desktop` without asking: it is the TV desktop itself and closes every program there.
-7. The battery's own charging current stays at 0.5 A until Linux can read the battery temperature.
+7. The battery's own charging current stays at 0.5 A unless the owner decides otherwise: the hot cut-off is a service (`poco-charge-guard`), not in the driver.
 8. Changed something on the phone by hand? Add it to [PHONE-STATE.md](PHONE-STATE.md).
 
 ## Next: check in Ubuntu
@@ -20,11 +20,24 @@ The approved scope is in [REQUIREMENTS.md](../REQUIREMENTS.md); the detailed dia
 - Images are never published: they contain firmware that is not ours (`tools/get-firmware.sh`, README)
 - [ ] Brightness slider; power button lock; rotation on all four sides and its lock switch
 - [ ] Full power-off (the driver registers, never tried)
-- [ ] Fast charging with a wall charger (needs the battery temperature first; input is 1 A since 2026-12-26)
+- [ ] Fast charging with a wall charger (hot cut-off exists since 2026-12-27; input is 1 A)
   - **The 1 A from the cable is our own cap, not the hardware's** (phone sold with 18 W). It is set in two places: the driver (`patches/0002-charger-input-limit.patch`) and `usr/lib/poco/charge-limit`; change both. The 0.5 A into the battery is a separate limit.
-  - Measured 2026-12-26, two hours of game + TV stream: 1 A just keeps the battery level (-21 mA on average), chip 76-79 C.
-  - Order: battery temperature with automatic cut-off, then a higher input limit (charger type reads "Unknown", so weak chargers are not recognised), then 9 V.
-- [ ] Idea: stop charging at 60-80 %, the phone is always plugged in (needs a driver change)
+  - **4-hour stop: solved 2026-12-27.** It was the chip's safety timer (its own fault bit, register 0x3E3 bit 3, `health` = "Safety timer expire"). Now 12 h like Xiaomi, set in `/etc/modprobe.d/poco-charge.conf` (`safety_timer_hours`). Pausing and continuing also clears the fault.
+  - **80 % stop and hot cut-off: done 2026-12-27**, no flash. The charger driver has the standard switch `charge_behaviour` (auto / inhibit-charge = `CHG_EN`, `patches/0004-charge-pause.patch`) and `health`; `poco-charge-guard.service` (`/usr/lib/poco/charge-guard`) decides every 30 s from `/etc/poco/charging.conf` (80/75 %, 58/48 C, 0/3 C; unreadable = pause unless nearly empty). Tests: `tools/tests/charge-guard.sh` (pretend battery), and on the phone: stop, crash while paused, start again. Not seen yet: a restart, a real stop at 80 %, a really hot battery.
+    The cut-off lives in the service: if it is switched off there is none.
+    Against "never charges": a wrong or missing settings file falls back to `/usr/lib/poco/charging.default`; unreadable temperature or percentage still charges when nearly empty (`LOW`, `LOW_MV`, voltage read straight from the charger chip); under `LOW_MV` a high percentage is not believed; after the chip's 12 h limit it pauses 5 s and goes on. Too hot always pauses.
+    Hot limits 58/48 C are the owner's choice (2026-12-27). Between 48 and 58 C Xiaomi still charges with up to 2.45 A but only to 4.09 V (`jeita_temp_t4_to_t5_cc`, `jeita_temp_above_t4_cv`), and stops at 58 C; we do not lower the voltage there.
+    Reloading the charger driver also restarts the battery driver (it depends on it), which then starts from its `start_capacity` or guesses: note the percentage first and reload `mt6359-fuel-gauge start_capacity=NN` afterwards.
+    Nothing ready-made fitted: MT6833-Mainline and mainline have no pause switch, ACC needs Android. UPower would need `charge_control_*_threshold` on the battery.
+  - Measured 2026-12-26, two hours of game + TV stream: -21 mA on average, chip 76-79 C. Taken at 17:44, probably after the 4-hour stop (driver reloaded 13:37), so it does not show how much 1 A can charge while playing.
+  - **Battery temperature (2026-12-27): done**, `/sys/class/power_supply/battery/temp` (tenths of a degree), also in upower and `tools/poco status`. Two modules, no flash: mainline's `mt6359-auxadc` (`build/make-auxadc.sh`) and our battery driver (`build/make-fuel-gauge.sh`), `patches/0003-battery-temperature.patch`, loaded by `hw-start`. A broken or missing sensor gives an error, never a made-up number; **a cut-off must treat that error as "too hot".**
+    Sensor: channels `batt_temp` and `bif_v` (supply, 2.8 V), mV = raw * 4500 / 4096 (the driver's `scale` leaves out the 4096), R = 61900 * V / (bif_v - V), then the 27-entry **100K** table of Xiaomi's `mt6853/include/mach/mtk_battery_table.h`. The `mt6833` header (10K, 24000) is wrong for this phone: only the 100K table is in its original kernel. These values sit in the driver because the device tree is in the boot image.
+    Measured: 35.1 C steady at rest, 37.3 C after 400 s of load, falling again after it. `batt_v` agrees with the battery meter (4012.8 / 4012.5 mV). Not compared with a thermometer; loading after a restart not seen yet.
+    Reloading the battery driver by hand makes it guess the percentage (+9 % while charging): pass `start_capacity=NN`. After reloading `mt6359-auxadc` reload the battery driver too.
+    Xiaomi's charging steps: less current below 15 C and above 48 C, limits at 0 C and 58 C (`jeita_temp_*`, `temp_t*_thres` in `stock/live-redacted.dts`).
+  - Order: automatic cut-off for a hot battery in the charger driver, then a higher input limit (charger type reads "Unknown", so weak chargers are not recognised), then 9 V.
+
+- [ ] Phosh lock screen upside down, home screen right (2026-12-27, only looked at). Recorded: 180 locked, 0 unlocked, phone upright. Likely Phosh 0.54 `rotation-manager.c`: after an unlock where the sensor matched, `prelock_transform` is not cleared, so an old 180 is used at every lock. Not proven: needs Phosh to think rotation lock is off while the setting says on.
 
 ## Next boot image (one flash)
 Already on the `kernel` branch: the storage "hid" fix. Still to do:

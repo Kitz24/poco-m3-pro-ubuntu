@@ -1,0 +1,12 @@
+# When the battery charges. The phone itself always runs from the cable. Changes work within half a minute, no restart needed.
+# Percent: stop here, start again there. Full charge: STOP_AT=100
+STOP_AT=80
+START_AT=75
+# Battery temperature in C. 58 is the highest allowed here (Xiaomi stops there too; above 48 it only charges to 4.09 V).
+HOT_STOP=58
+HOT_START=48
+COLD_STOP=0
+COLD_START=3
+# If the temperature or percentage cannot be read, charging is paused, except when the battery is this empty (percent, millivolts).
+LOW=20
+LOW_MV=3700

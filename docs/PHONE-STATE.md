@@ -20,7 +20,9 @@ Add a line here whenever something is changed by hand. Files in `rootfs/overlay/
 | Module | Built with | Original kept in `/var/lib/poco/` |
 |---|---|---|
 | `extra/camellia-sdcard.ko`, `camellia-sd-power.ko`, `camellia-sd.ko` | `build/make-sdcard.sh` (also called by `build-kernel.sh`) | new |
-| `mt6360_charger.ko` | `build/make-charger.sh` | `mt6360_charger.orig.ko` |
+| `mt6360_charger.ko` (1 A input, pause switch, 12 h timer) | `build/make-charger.sh` | `mt6360_charger.orig.ko`, before the pause switch `mt6360_charger.2.ko` |
+| `mt6359-fuel-gauge.ko` (battery, with temperature) | `build/make-fuel-gauge.sh` | `mt6359-fuel-gauge.orig.ko` |
+| `mt6359-auxadc.ko` (its sensor) | `build/make-auxadc.sh` | new |
 | `snd-soc-mt6359.ko` (microphone) | `build/make-mt6359-codec.sh` | `snd-soc-mt6359.orig.ko` |
 | `extra/camellia-gpu-overlay.ko` (0.75 V) | `build/make-gpu-overlay.sh` | `camellia-gpu-overlay.old.ko` |
 

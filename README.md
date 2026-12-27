@@ -21,7 +21,8 @@ no chroot, no container. Installed on the phone on 2026-12-25.
 | Wi-Fi | works | reconnects after a restart; only tried on 2.4 GHz |
 | Bluetooth | finds devices | audio not tested |
 | Speaker | works | own driver, AW87559; plays from Ubuntu |
-| Battery level and charging | works | input 1 A from a charger, 0.5 A from a computer; the battery itself charges with 0.5 A, on purpose |
+| Battery level and charging | works | input 1 A from a charger, 0.5 A from a computer; the battery itself charges with 0.5 A, on purpose. Stops at 80 %, starts again at 75 %, pauses at 58 C: `/etc/poco/charging.conf` |
+| Battery temperature | works | not compared with a thermometer |
 | Clock, restart | works | power-off is written but **not tested** |
 | Buttons, rotation sensor | works | upright confirmed in Phosh, other sides not yet |
 | On-screen keyboard | works | typed the login password with it |
