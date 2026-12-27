@@ -4,8 +4,7 @@
  *
  * The bootloader leaves the FGADC running (FG_ON=1, clocks ungated); this
  * driver latches and reads its measurements. State of charge is initialized
- * from the OCV table at probe
- * at probe (cell voltage corrected by I*R with the measured current), then
+ * from the OCV table at probe (cell voltage corrected by I*R with the measured current), then
  * followed by the hardware charge counter, which keeps counting in suspend.
  * A full charge re-anchors it to 100 %; near empty the count is pulled down
  * towards the OCV estimate, so a worn cell does not die at "10 %".
@@ -13,6 +12,9 @@
  * Register layout and units from the vendor mt6359_gauge.c (GM3.0):
  *   current: 610.352 uA/LSB, CAR: 0.085 uAh/LSB, both for a 5 mOhm sense
  *   resistor and scaled by 5 mOhm / R_sense; positive = charging.
+ *
+ * Battery temperature: 100K thermistor with a 61.9K pull-up to VBIF28, read
+ * through mt6359-auxadc. Table and formula from the vendor mtk_battery.c.
  */
 #include <linux/iio/consumer.h>
 #include <linux/module.h>
@@ -42,6 +44,22 @@
 #define FG_LOW_OCV_CAPACITY		15	/* % below which OCV is trusted */
 #define FG_LOW_MAX_ERROR		5	/* % allowed above the OCV estimate */
 
+#define FG_NTC_PULL_UP_OHM		61900
+#define FG_NTC_UV_FULL_SCALE		4500000	/* 1.8 V * 5 / 2, 12 bits */
+#define FG_NTC_IR_COMP_UOHM		10500	/* vendor: R_FG_VALUE + FG_METER_RESISTANCE */
+#define FG_NTC_SAMPLES			4
+
+/* Of the phone's stock kernel, 5 degrees apart, starting at -40 C */
+static const u32 mt6359_fg_ntc_ohm[] = {
+	4251000, 3005000, 2149000, 1554000, 1135000, 837800, 624100, 469100,
+	355600, 271800, 209400, 162500, 127000, 100000, 79230, 63180, 50680,
+	40900, 33190, 27090, 22220, 18320, 15180, 12640, 10580, 8887, 7500,
+};
+
+static int start_capacity = -1;
+module_param(start_capacity, int, 0444);
+MODULE_PARM_DESC(start_capacity, "percentage to start from when the driver is reloaded, -1 estimates it");
+
 struct mt6359_fg {
 	struct device *dev;
 	struct regmap *regmap;
@@ -50,6 +68,9 @@ struct mt6359_fg {
 	struct power_supply *psy;
 	struct power_supply_battery_info *info;
 	struct iio_channel *vbat;
+	struct mutex temp_lock;			/* protects the two below */
+	struct iio_channel *ntc;		/* NULL until mt6359-auxadc is there */
+	struct iio_channel *ntc_supply;
 	struct delayed_work work;
 
 	u32 rsense_uohm;
@@ -140,6 +161,68 @@ static int mt6359_fg_voltage_uv(struct mt6359_fg *fg, int *uv)
 	if (ret < 0)
 		return ret;
 	return *uv >= 2500000 && *uv <= 5000000 ? 0 : -ERANGE;
+}
+
+static int mt6359_fg_ntc_channels(struct mt6359_fg *fg)
+{
+	struct iio_channel *ch;
+
+	if (!fg->ntc) {
+		ch = devm_iio_channel_get(fg->dev, "mt6359-batt-temp");
+		if (IS_ERR(ch))
+			return PTR_ERR(ch);
+		fg->ntc = ch;
+	}
+	if (!fg->ntc_supply) {
+		ch = devm_iio_channel_get(fg->dev, "mt6359-batt-temp-supply");
+		if (IS_ERR(ch))
+			return PTR_ERR(ch);
+		fg->ntc_supply = ch;
+	}
+	return 0;
+}
+
+/* Tenths of a degree. Any doubt is an error, never a made-up temperature. */
+static int mt6359_fg_temp(struct mt6359_fg *fg, int *temp)
+{
+	int i, ret, raw, sum = 0, supply, ua;
+	s64 uv, supply_uv, comp_uv, ohm;
+
+	mutex_lock(&fg->temp_lock);
+	ret = mt6359_fg_ntc_channels(fg);
+	for (i = 0; !ret && i < FG_NTC_SAMPLES; i++) {
+		ret = iio_read_channel_raw(fg->ntc, &raw);
+		if (ret >= 0) {
+			sum += raw;
+			ret = 0;
+		}
+	}
+	if (!ret)
+		ret = iio_read_channel_raw(fg->ntc_supply, &supply);
+	mutex_unlock(&fg->temp_lock);
+	if (ret < 0)
+		return ret;
+	ret = mt6359_fg_current_ua(fg, &ua);
+	if (ret)
+		return ret;
+
+	comp_uv = div_s64((s64)ua * FG_NTC_IR_COMP_UOHM, 1000000);
+	uv = div_s64((s64)sum * FG_NTC_UV_FULL_SCALE, 4096 * FG_NTC_SAMPLES) - comp_uv;
+	supply_uv = div_s64((s64)supply * FG_NTC_UV_FULL_SCALE, 4096) - comp_uv;
+	if (supply_uv < 2500000 || supply_uv > 3000000 || uv <= 0 || uv >= supply_uv)
+		return -ERANGE;
+
+	ohm = div64_s64(uv * FG_NTC_PULL_UP_OHM, supply_uv - uv);
+	for (i = 1; i < ARRAY_SIZE(mt6359_fg_ntc_ohm); i++) {
+		s64 cold = mt6359_fg_ntc_ohm[i - 1], hot = mt6359_fg_ntc_ohm[i];
+
+		if (ohm <= cold && ohm >= hot) {
+			*temp = -400 + (i - 1) * 50 +
+				(int)div64_s64((cold - ohm) * 50, cold - hot);
+			return 0;
+		}
+	}
+	return -ERANGE;		/* broken or missing thermistor */
 }
 
 static int mt6359_fg_ocv_capacity(struct mt6359_fg *fg, int *cap)
@@ -287,6 +370,11 @@ static int mt6359_fg_get_property(struct power_supply *psy,
 		if (!ret)
 			val->intval = div_s64(uah * 100 + fg->full_uah / 2, fg->full_uah);
 		break;
+	case POWER_SUPPLY_PROP_TEMP:
+		/* other errors would drop the whole uevent */
+		if (mt6359_fg_temp(fg, &val->intval))
+			ret = -ENODATA;
+		break;
 	default:
 		return -EINVAL;
 	}
@@ -312,6 +400,7 @@ static const enum power_supply_property mt6359_fg_props[] = {
 	POWER_SUPPLY_PROP_CHARGE_FULL_DESIGN,
 	POWER_SUPPLY_PROP_CHARGE_NOW,
 	POWER_SUPPLY_PROP_CAPACITY,
+	POWER_SUPPLY_PROP_TEMP,
 };
 
 static const struct power_supply_desc mt6359_fg_desc = {
@@ -365,6 +454,9 @@ static int mt6359_fg_probe(struct platform_device *pdev)
 	ret = devm_mutex_init(dev, &fg->soc_lock);
 	if (ret)
 		return ret;
+	ret = devm_mutex_init(dev, &fg->temp_lock);
+	if (ret)
+		return ret;
 	INIT_DELAYED_WORK(&fg->work, mt6359_fg_work);
 
 	fg->regmap = mt6359_fg_get_regmap(dev);
@@ -402,6 +494,14 @@ static int mt6359_fg_probe(struct platform_device *pdev)
 	fg->rbat_uohm = fg->info->factory_internal_resistance_uohm > 0 ?
 			fg->info->factory_internal_resistance_uohm :
 			FG_DEFAULT_RBAT_UOHM;
+
+	if (start_capacity >= 0 && start_capacity <= 100) {
+		mutex_lock(&fg->soc_lock);
+		ret = mt6359_fg_anchor(fg, start_capacity);
+		mutex_unlock(&fg->soc_lock);
+		if (ret)
+			return ret;
+	}
 
 	ret = devm_add_action_or_reset(dev, mt6359_fg_cancel_work, &fg->work);
 	if (ret)

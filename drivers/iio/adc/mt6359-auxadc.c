@@ -18,7 +18,9 @@
 #include <linux/regmap.h>
 #include <linux/types.h>
 
+#include <linux/iio/driver.h>
 #include <linux/iio/iio.h>
+#include <linux/iio/machine.h>
 
 #include <linux/mfd/mt6397/core.h>
 
@@ -823,6 +825,16 @@ static const struct iio_info mt6359_auxadc_iio_info = {
 	.read_raw = mt6359_auxadc_read_raw,
 };
 
+/*
+ * The battery thermistor and its supply, for mt6359-fuel-gauge. A lookup by
+ * name keeps the device tree (in the boot image) unchanged.
+ */
+static const struct iio_map mt6359_auxadc_maps[] = {
+	IIO_MAP("batt_temp", "fuel-gauge", "mt6359-batt-temp"),
+	IIO_MAP("bif_v", "fuel-gauge", "mt6359-batt-temp-supply"),
+	{ }
+};
+
 static int mt6359_auxadc_probe(struct platform_device *pdev)
 {
 	const struct mtk_pmic_auxadc_info *chip_info;
@@ -880,6 +892,12 @@ static int mt6359_auxadc_probe(struct platform_device *pdev)
 	ret = devm_iio_device_register(dev, indio_dev);
 	if (ret)
 		return dev_err_probe(dev, ret, "failed to register iio device\n");
+
+	if (chip_info == &mt6359_chip_info) {
+		ret = devm_iio_map_array_register(dev, indio_dev, mt6359_auxadc_maps);
+		if (ret)
+			return dev_err_probe(dev, ret, "failed to register iio maps\n");
+	}
 
 	return 0;
 }
