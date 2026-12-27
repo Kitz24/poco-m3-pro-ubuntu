@@ -33,6 +33,7 @@ Windows programs are in the menu after installing. Their menu files: `~/.local/s
 `C:` is `~/.wine/drive_c`. `Z:` is the whole phone, so home is `Z:\home\krishna`. Documents, Downloads, Desktop, Music, Pictures, Videos in Windows programs are the user's real folders. The memory card usually is `E:`.
 
 ## Good to know
+- A game with its own starter (see "Learned" in `~/AGENTS.md`) is started only with that starter or its desktop icon, never with `windows-app` or `wine`: it has its own Windows folder and screen settings.
 - The keyboard does not open by itself in Windows programs: the user clicks the keyboard icon at the top right.
 - First start 5 to 20 seconds. Slow afterwards: `windows status`, close other programs.
 - 32-bit programs can use a second translator. Try it when a 32-bit program crashes: `HODLL=libwow64fex.dll wine "FILE"` (the normal one is wowbox64.dll).
