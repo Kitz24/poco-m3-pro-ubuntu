@@ -11,6 +11,7 @@ Add a line here whenever something is changed by hand. Files in `rootfs/overlay/
 | Hangover 11.16 (Wine, .exe programs) | 4 `.deb` files from github.com/AndreRH/hangover; prefix `~/.wine` with .NET (Mono 11.3.0), WinRAR, Notepad++ 8.9.9.1 |
 | Sunshine 2026.914.233613 (Moonlight's sender) | `/usr/lib/poco/moonlight-setup` as root; the patched copy `/usr/local/lib/poco/sunshine` comes from `sunshine-patch` |
 | Newelle 1.6.2 (AI assistant, 2 GB) | `/usr/lib/poco/assistant-setup` as root; the owner's Google key is inside its folder |
+| Tailscale 1.106.6 (SSH from anywhere) | makers' own package source (`tailscale.list`); `tailscaled` starts at boot; `tailscale up --hostname=poco`, the owner signs in |
 | LibreOffice, VLC, KDE Connect, vsftpd (FTP server) | `apt`; VLC and vsftpd were installed by the owner through the assistant |
 | Font Inter (`fonts-inter-variable`, desktop look) | `apt` |
 | `wmctrl`, `libgtk-3-bin` | `apt`; needed by `show`, `desktop`, `windows` and `gtk-launch` |
